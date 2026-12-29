@@ -9,8 +9,8 @@
 #nub{position:absolute;left:33px;top:33px;width:44px;height:44px;border-radius:50%;background:#d6a84a;border:1px solid #ffe2a0}
 #look{position:absolute;right:0;bottom:0;width:58%;height:100%;display:none;pointer-events:auto;touch-action:none}
 #act{position:absolute;right:20px;bottom:35px;width:66px;height:66px;border:0;border-radius:50%;background:#d6a84a;color:#171717;font-weight:800;display:none;pointer-events:auto}
-#panel{display:none;position:fixed;left:50%;top:8px;bottom:8px;transform:translateX(-50%);width:min(88vw,340px);max-height:none;min-height:0;overflow:hidden;flex-direction:column;gap:6px;padding:10px;border:1px solid #d6a84a;border-radius:12px;background:#17212b;box-shadow:0 15px 50px #000b;pointer-events:auto}
-#panel h2{flex:0 0 auto;margin:0;font-size:16px}#panel-scroll{flex:1 1 auto;min-height:0;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;touch-action:pan-y;scrollbar-width:thin;scrollbar-color:#d6a84a #26323d;padding:0 3px 8px}#panel p{font-size:12px;line-height:1.4;color:#c4ced7;margin:4px 0 8px}#panel button{display:block;flex:0 0 auto;width:100%;min-height:40px;padding:9px;margin:6px 0 0;border:0;border-radius:8px;background:#d6a84a;color:#151515;font-size:13px;font-weight:700;touch-action:manipulation}#panel .secondary{background:#35414d;color:white}#panel button:disabled{opacity:.42;filter:grayscale(1)}#panel #close{flex:0 0 auto;margin-top:0;min-height:42px}
+#panel{display:none;position:fixed;left:50%;top:8px;bottom:8px;transform:translateX(-50%);width:min(88vw,340px);overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;touch-action:pan-y;scrollbar-width:thin;scrollbar-color:#d6a84a #26323d;padding:10px;border:1px solid #d6a84a;border-radius:12px;background:#17212b;box-shadow:0 15px 50px #000b;pointer-events:auto;z-index:20}
+#panel h2{margin:0;font-size:16px}#panel-scroll{display:contents}#panel p{font-size:12px;line-height:1.4;color:#c4ced7;margin:4px 0 8px}#panel button{display:block;width:100%;min-height:42px;padding:10px;margin:7px 0 0;border:0;border-radius:8px;background:#d6a84a;color:#151515;font-size:13px;font-weight:700;touch-action:pan-y}#panel .secondary{background:#35414d;color:white}#panel button:disabled{opacity:.42;filter:grayscale(1)}#panel #close{position:sticky;bottom:0;z-index:2;margin-top:10px;min-height:46px;border:2px solid #17212b;box-shadow:0 -6px 12px #17212b}
 @media(pointer:coarse){#stick,#look,#act{display:block}#help{bottom:150px;max-width:42%}}
 </style></head><body>
 <div id="hud"><div class="brand">PRINTERLAB 3D<small>OFFICE / COMPUTER SHOP • PROTOTYPE 0.1</small></div><div id="hint">Printer nearby — tap INTERACT</div><div id="help">MOVE: joystick<br>LOOK: drag right side<br>DESKTOP: WASD + mouse • E</div><div id="stick"><div id="nub"></div></div><div id="look"></div><button id="act">INTERACT</button></div>
@@ -55,12 +55,13 @@ for(let i=0;i<4;i++)P(.065,.035,.018,.61+i*.1,.78,1.012,M(0x090b0c));
 for(let i=0;i<4;i++){const b=new THREE.Mesh(new THREE.CylinderGeometry(.045,.045,.025,18),M(i===0?0x65a66a:0x555b60));b.position.set(-.78+i*.16,1.09,.66);printer.add(b)}
 P(.72,.025,.22,-.55,1.09,.67,plastic);
 // Rear paper feeder folds down when closed and stands upright when open
-const trayPivot=new THREE.Group();trayPivot.position.set(0,.96,-.88);trayPivot.rotation.x=-1.25;printer.add(trayPivot);
-const feeder=new THREE.Mesh(new THREE.BoxGeometry(1.62,.82,.055),plastic);feeder.position.set(0,.41,-.015);feeder.castShadow=true;trayPivot.add(feeder);
-const feederFace=new THREE.Mesh(new THREE.BoxGeometry(1.5,.72,.018),M(0x303538));feederFace.position.set(0,.41,.02);trayPivot.add(feederFace);
-for(const x of [-.68,.68]){const guide=new THREE.Mesh(new THREE.BoxGeometry(.06,.12,.07),M(0x8c969b));guide.position.set(x,.19,.045);trayPivot.add(guide)}
-const feederPaper=new THREE.Mesh(new THREE.BoxGeometry(1.28,.66,.012),M(0xf5f2e9));feederPaper.position.set(0,.43,.055);feederPaper.visible=false;trayPivot.add(feederPaper);
-P(1.55,.045,.09,0,.99,-.86,dark);
+const trayHinge=new THREE.Mesh(new THREE.CylinderGeometry(.055,.055,1.72,16),dark);trayHinge.rotation.z=Math.PI/2;trayHinge.position.set(0,.98,-.91);printer.add(trayHinge);
+const trayPivot=new THREE.Group();trayPivot.position.set(0,.98,-.91);trayPivot.rotation.x=-Math.PI/2;printer.add(trayPivot);
+const feeder=new THREE.Mesh(new THREE.BoxGeometry(1.62,.82,.055),plastic);feeder.position.set(0,.41,0);feeder.castShadow=true;trayPivot.add(feeder);
+const feederFace=new THREE.Mesh(new THREE.BoxGeometry(1.5,.72,.018),M(0x303538));feederFace.position.set(0,.41,.035);trayPivot.add(feederFace);
+for(const x of [-.68,.68]){const guide=new THREE.Mesh(new THREE.BoxGeometry(.06,.12,.07),M(0x8c969b));guide.position.set(x,.19,.055);trayPivot.add(guide)}
+const feederPaper=new THREE.Mesh(new THREE.BoxGeometry(1.28,.66,.012),M(0xf5f2e9));feederPaper.position.set(0,.43,.065);feederPaper.visible=false;trayPivot.add(feederPaper);
+P(1.72,.07,.16,0,.96,-.91,dark);
 // Feet
 for(const x of [-.78,.78]){P(.14,.09,.14,x,.07,.58,dark);P(.14,.09,.14,x,.07,-.58,dark)}
 // Detailed room architecture: tiled floor, ceiling, window, trim and wall lights
@@ -90,10 +91,10 @@ for(const x of [-.28,.28])for(const z of [-.25,.25])B(.07,.42,.07,-4+x,.22,.15+z
 let yaw=0,pitch=0,forward=0,side=0,near=false,openedTray=false,openedLid=false,panelOpen=false,paperLoaded=false,outputExtended=false,trayTarget=-1.25,outputTarget=1.0,lidTarget=0;const hint=document.querySelector('#hint'),panel=document.querySelector('#panel'),msg=document.querySelector('#msg');
 function orient(){camera.rotation.order='YXZ';camera.rotation.y=yaw;camera.rotation.x=pitch}
 function blocked(x,z){if(x< -7.4||x>7.4||z< -6.4||z>6.4)return true;return x>1.1&&x<3.7&&z> -3.6&&z< -1.05}
-function interact(){if(near&&!panelOpen){panelOpen=true;panel.style.display='flex';panelScroll.scrollTop=0;hint.style.display='none'}}
+function interact(){if(near&&!panelOpen){panelOpen=true;panel.style.display='block';panel.scrollTop=0;hint.style.display='none'}}
 document.querySelector('#act').onclick=interact;document.querySelector('#close').onclick=()=>{panelOpen=false;panel.style.display='none'};
 const panelScroll=document.querySelector('#panel-scroll');panelScroll.addEventListener('wheel',e=>e.stopPropagation(),{passive:true});panelScroll.addEventListener('touchmove',e=>e.stopPropagation(),{passive:true});
-document.querySelector('#tray').onclick=()=>{openedTray=!openedTray;trayTarget=openedTray?0:-1.25;document.querySelector('#tray').textContent=openedTray?'Close rear paper feeder':'Open rear paper feeder';msg.textContent=openedTray?'REAR PAPER FEEDER OPEN — You can now load A4 paper against the side guides.':'REAR PAPER FEEDER CLOSED — The paper support is folded back.'};
+document.querySelector('#tray').onclick=()=>{openedTray=!openedTray;trayTarget=openedTray?0:-Math.PI/2;document.querySelector('#tray').textContent=openedTray?'Close rear paper feeder':'Open rear paper feeder';msg.textContent=openedTray?'REAR PAPER FEEDER OPEN — You can now load A4 paper against the side guides.':'REAR PAPER FEEDER CLOSED — The paper support is folded back.'};
 document.querySelector('#paper').onclick=()=>{if(!openedTray){openedTray=true;trayTarget=0;document.querySelector('#tray').textContent='Close rear paper feeder'}paperLoaded=!paperLoaded;feederPaper.visible=paperLoaded;document.querySelector('#paper').textContent=paperLoaded?'Remove A4 paper':'Load A4 paper';msg.textContent=paperLoaded?'A4 PAPER LOADED — A white sheet is now visible in the rear feeder. The next lesson will cover aligning the side guides.':'A4 PAPER REMOVED — The rear feeder is empty.'};
 document.querySelector('#output').onclick=()=>{outputExtended=!outputExtended;outputTarget=outputExtended?1.38:1.0;document.querySelector('#output').textContent=outputExtended?'Retract output tray':'Extend output tray';msg.textContent=outputExtended?'OUTPUT TRAY EXTENDED — Printed pages will collect here.':'OUTPUT TRAY RETRACTED — The front paper support is folded in.'};
 document.querySelector('#ink').onclick=()=>{msg.textContent='INK TANK INSPECTION — From left to right, the windows represent Black, Yellow, Magenta and Cyan. This is a visual training mock-up; the displayed levels are not measured ink readings.'};
