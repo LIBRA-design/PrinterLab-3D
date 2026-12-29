@@ -108,9 +108,11 @@ function B(w,h,d,x,y,z,m){const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m)
 B(30,.2,30,0,-.12,0,M(0x777d82));B(30,6,.2,0,3,-7,M(0xd8d7d0));B(.2,6,30,-8,3,0,M(0xd8d7d0));B(.2,6,30,8,3,0,M(0xd8d7d0));
 for(let x=-5;x<=5;x+=5){const l=new THREE.PointLight(0xffedcf,35,10);l.position.set(x,4.5,-1);scene.add(l)}
 // Computer workstation: proportioned desk, monitor, keyboard, mouse and PC
-const wood=M(0x604735),woodDark=M(0x493328),metal=M(0x343b42),screen=M(0x182a36,.28),keyMat=M(0x20262c,.62);
+const wood=M(0x604735,.72),woodDark=M(0x493328,.82),metal=M(0x343b42,.62),screen=M(0x182a36,.28),keyMat=M(0x20262c,.62);
+const woodCanvas=document.createElement('canvas');woodCanvas.width=512;woodCanvas.height=256;const wg=woodCanvas.getContext('2d');wg.fillStyle='#805d43';wg.fillRect(0,0,512,256);for(let i=0;i<110;i++){wg.strokeStyle=i%4?'rgba(45,25,14,.10)':'rgba(224,178,126,.13)';wg.lineWidth=i%5===0?2:1;wg.beginPath();const y=(i*37)%256;wg.moveTo(0,y);wg.bezierCurveTo(140,y-8,310,y+9,512,y-3);wg.stroke()}const woodMap=new THREE.CanvasTexture(woodCanvas);woodMap.wrapS=woodMap.wrapT=THREE.RepeatWrapping;woodMap.repeat.set(2,1);woodMap.colorSpace=THREE.SRGBColorSpace;const deskFinish=new THREE.MeshStandardMaterial({map:woodMap,roughness:.76});
 B(4,.14,1.55,-4,1.05,-2,wood);
-B(3.88,.045,1.43,-4,1.145,-2,M(0x72543d));
+const deskTop=B(3.88,.045,1.43,-4,1.145,-2,deskFinish);deskTop.receiveShadow=true;
+B(3.92,.035,.045,-4,1.12,-1.265,woodDark);B(3.72,.19,.10,-4,.91,-1.30,woodDark);B(3.72,.19,.10,-4,.91,-2.70,woodDark);
 for(const x of [-5.82,-2.18])for(const z of [-2.62,-1.38])B(.12,1.02,.12,x,.52,z,metal);
 B(3.9,.12,.13,-4,.55,-1.28,woodDark);
 B(1.22,.76,.10,-4,1.68,-2.48,metal);
@@ -217,7 +219,7 @@ B(1.29,.07,1.16,-.85,.17,-2.3,woodDark);
 // Document handling tables — separate physical input and finished-output stations.
 const tableMat=M(0x604735),tableEdge=M(0x72543d),paperMat=new THREE.MeshStandardMaterial({color:0xf8f6ef,roughness:.96,side:THREE.DoubleSide});
 function addDocumentTable(x,z,label){
- B(2.15,.13,1.45,x,1.02,z,tableMat);const topSurface=B(2.08,.035,1.38,x,1.105,z,tableEdge);topSurface.userData={interactionType:'document-table',label};
+ B(2.15,.13,1.45,x,1.02,z,tableMat);const topSurface=B(2.08,.035,1.38,x,1.105,z,deskFinish);B(2.12,.035,.045,x,1.105,z-.70,woodDark);B(2.12,.035,.045,x,1.105,z+.70,woodDark);B(1.92,.16,.09,x,.91,z-.61,woodDark);B(1.92,.16,.09,x,.91,z+.61,woodDark);topSurface.userData={interactionType:'document-table',label};
  for(const dx of [-.94,.94])for(const dz of [-.58,.58])B(.10,1.0,.10,x+dx,.5,z+dz,metal);
  const sign=B(1.45,.22,.035,x,1.23,z-.69,M(0x20272d));sign.userData.tableLabel=label;
  return {x,z,top:1.14,sign,surface:topSurface};
@@ -262,13 +264,14 @@ P(1.72,.07,.16,0,.96,-.91,dark);
 // Feet
 for(const x of [-.78,.78]){P(.14,.09,.14,x,.07,.58,dark);P(.14,.09,.14,x,.07,-.58,dark)}
 // Detailed room architecture: tiled floor, ceiling, window, trim and wall lights
-B(30,.12,30,0,-.25,0,M(0x9b9b96));
-for(let x=-7;x<=7;x+=1.5){const line=B(.012,.006,14,x,-.014,0,M(0x777c7e));line.castShadow=false}
-for(let z=-6;z<=6;z+=1.5){const line=B(14,.006,.012,0,-.014,z,M(0x777c7e));line.castShadow=false}
+B(30,.12,30,0,-.25,0,M(0x858b8d,.88));
+for(let x=-7;x<=7;x+=1.5){const line=B(.014,.006,14,x,-.014,0,M(0x62696c));line.castShadow=false}
+for(let z=-6;z<=6;z+=1.5){const line=B(14,.006,.014,0,-.014,z,M(0x62696c));line.castShadow=false}
 B(30,.18,30,0,6.1,0,M(0xe8e5dc));
 B(4.8,2.7,.12,-3.8,3.1,-6.86,M(0x344653));
 B(4.45,2.35,.035,-3.8,3.1,-6.77,M(0x91b7c8,.25));
 B(.09,2.5,.12,-3.8,3.1,-6.68,M(0xe7e5df));B(4.5,.09,.12,-3.8,3.1,-6.68,M(0xe7e5df));
+B(15,.18,.08,0,.12,-6.86,M(0x8b8b82));B(.08,.18,13,-7.86,.12,0,M(0x8b8b82));B(.08,.18,13,7.86,.12,0,M(0x8b8b82));
 B(.12,2.6,.18,-6.5,3,-6.72,M(0x9b7654));B(1.2,2.6,.12,5.9,1.3,-6.82,M(0x79583e));
 for(let x=-5;x<=5;x+=5){const panel=B(1.4,.08,.65,x,5.98,-1,M(0xf4f0e5));panel.castShadow=false;const lamp=new THREE.PointLight(0xffedcf,24,9);lamp.position.set(x,5.65,-1);scene.add(lamp)}
 // L3210 front details and output lip
@@ -322,10 +325,10 @@ document.querySelector('#lid').onclick=()=>{if(scanBusy){document.querySelector(
 const pageAction=document.querySelector('#page-action');
 const physicalDocs=[];let scannedDocument=null;
 function makeDocTexture(id,title,mode='color'){
- const c=document.createElement('canvas');c.width=512;c.height=724;const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,512,724);const ink=mode==='bw'?'#222':'#26384a',accent=mode==='bw'?'#555':'#276b91';x.fillStyle=accent;x.fillRect(42,42,428,8);x.fillStyle=ink;x.font='bold 25px Arial';x.fillText(title,42,94);x.fillStyle='#68737d';x.font='14px Arial';x.fillText('PRINTERLAB TRAINING DOCUMENT',42,122);x.strokeStyle='#cbd1d5';x.beginPath();x.moveTo(42,142);x.lineTo(470,142);x.stroke();
+ const c=document.createElement('canvas');c.width=512;c.height=724;const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,512,724);const ink=mode==='bw'?'#222':'#26384a',accent=mode==='bw'?'#555':'#276b91';x.fillStyle=accent;x.fillRect(42,34,428,5);x.fillStyle=ink;x.font='bold 13px Arial';x.fillText('PRINTERLAB OFFICE',42,65);x.textAlign='right';x.fillStyle='#68737d';x.font='11px Arial';x.fillText('OFFICE DOCUMENT',470,65);x.textAlign='left';x.fillStyle=ink;x.font='bold 25px Arial';x.fillText(title,42,112);x.fillStyle='#68737d';x.font='13px Arial';x.fillText('Prepared for office use  •  Training copy',42,137);x.strokeStyle='#cbd1d5';x.beginPath();x.moveTo(42,153);x.lineTo(470,153);x.stroke();
  if(id==='photo'||id==='id'){const g=x.createLinearGradient(42,170,440,430);g.addColorStop(0,'#8ec7d4');g.addColorStop(.55,'#d7c49c');g.addColorStop(1,'#52775f');x.fillStyle=g;x.fillRect(42,170,428,245);x.fillStyle='#f1dfb4';x.beginPath();x.arc(330,245,48,0,7);x.fill();x.fillStyle='#426b56';x.fillRect(80,340,350,75)}
  else{for(let n=0;n<15;n++){x.fillStyle=ink;x.fillRect(42,170+n*27,390-(n%3)*35,3);x.fillStyle='#9aa4ab';x.fillRect(42,179+n*27,410-(n%4)*30,2)}}
- x.fillStyle='#75818a';x.font='12px Arial';x.fillText('Page 1  •  '+title,42,680);const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;return t;
+ x.fillStyle='#75818a';x.font='12px Arial';x.fillText('PrinterLab Office  •  Page 1',42,680);x.strokeStyle='#e0e4e7';x.strokeRect(24,22,464,680);const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;return t;
 }
 function createPhysicalDocument(id,title,position,source='original',settings={}){
  const mesh=new THREE.Mesh(new THREE.BoxGeometry(.53,.009,.75),new THREE.MeshStandardMaterial({map:makeDocTexture(id,title,settings.color||'color'),roughness:.96,side:THREE.DoubleSide}));
