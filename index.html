@@ -185,15 +185,22 @@ deskBox(.035,.025,.045,-4.985,1.255,-1.50,silverMat,'USB CONNECTOR');
 // Headset resting neatly at the far desk corner
 const headsetBand=new THREE.Mesh(new THREE.TorusGeometry(.16,.018,8,24,Math.PI),accessoryMat);headsetBand.rotation.z=Math.PI;headsetBand.position.set(-5.05,1.43,-1.53);scene.add(headsetBand);
 for(const hx of [-5.21,-4.89]){const cup=new THREE.Mesh(new THREE.BoxGeometry(.085,.13,.07),accessoryMat);cup.position.set(hx,1.36,-1.53);scene.add(cup)}
-// Cable runs: short, low-profile curves behind the monitor and down toward the PC
-function addDeskCable(points,radius=.012){const curve=new THREE.CatmullRomCurve3(points.map(p=>new THREE.Vector3(...p)));const mesh=new THREE.Mesh(new THREE.TubeGeometry(curve,18,radius,5,false),cableMat);mesh.castShadow=true;scene.add(mesh);return mesh}
-addDeskCable([[-4.55,1.18,-2.43],[-4.9,1.18,-2.50],[-5.18,1.13,-2.52],[-5.34,.98,-2.42],[-5.34,.88,-2.32]]);
-addDeskCable([[-4,1.20,-2.43],[-4,1.16,-2.55],[-4.65,1.14,-2.57],[-5.18,1.12,-2.53]]);
-addDeskCable([[-5.48,1.25,-2.42],[-5.48,1.05,-2.48],[-5.48,.78,-2.50],[-5.48,.25,-2.50]]);
-// Surge protector mounted under the desk edge, with sockets and a small switch
-deskBox(.62,.075,.13,-4.95,.48,-1.31,accessoryMat,'SURGE PROTECTOR');
-for(let i=0;i<4;i++)deskBox(.07,.012,.055,-5.18+i*.15,.525,-1.31,rubberMat,'POWER SOCKET');
-deskBox(.045,.025,.015,-4.62,.49,-1.235,ledMat,'POWER STRIP SWITCH');
+// Cable routing: every visible run follows the rear edge of the desk, never across the keyboard/mouse work area.
+function addDeskCable(points,radius=.012){const curve=new THREE.CatmullRomCurve3(points.map(p=>new THREE.Vector3(...p)));const mesh=new THREE.Mesh(new THREE.TubeGeometry(curve,24,radius,6,false),cableMat);mesh.castShadow=true;scene.add(mesh);return mesh}
+function cablePlug(x,y,z,rotationY=0){const plug=new THREE.Mesh(new THREE.BoxGeometry(.075,.035,.045),rubberMat);plug.position.set(x,y,z);plug.rotation.y=rotationY;scene.add(plug);return plug}
+// Monitor video cable: plugs into the rear lower monitor housing and the rear I/O side of the tower.
+cablePlug(-4.38,1.245,-2.445,Math.PI);
+addDeskCable([[-4.38,1.245,-2.445],[-4.38,1.19,-2.60],[-4.62,1.16,-2.68],[-5.05,1.16,-2.68],[-5.34,1.12,-2.58],[-5.42,1.05,-2.445]],.010);
+// Monitor power lead: drops behind the screen, follows the back edge and descends to the rear-mounted power strip.
+cablePlug(-3.62,1.245,-2.445,Math.PI);
+addDeskCable([[-3.62,1.245,-2.445],[-3.62,1.12,-2.66],[-4.05,1.10,-2.69],[-4.70,1.10,-2.69],[-5.18,.98,-2.69],[-5.18,.57,-2.69]],.011);
+// PC mains lead: exits the tower rear panel and joins the same protected cable route.
+cablePlug(-5.42,1.48,-2.445,Math.PI);
+addDeskCable([[-5.42,1.48,-2.445],[-5.55,1.30,-2.58],[-5.58,1.08,-2.69],[-5.58,.57,-2.69]],.013);
+// Power strip is secured under the rear edge of the desk, out of the player's hand/work area.
+deskBox(.72,.075,.14,-5.05,.48,-2.64,accessoryMat,'REAR-MOUNTED SURGE PROTECTOR');
+for(let i=0;i<4;i++)deskBox(.075,.012,.06,-5.31+i*.17,.525,-2.64,rubberMat,'POWER SOCKET');
+deskBox(.045,.025,.018,-4.59,.49,-2.555,ledMat,'POWER STRIP SWITCH');
 // Separate printer stand beside the computer desk
 B(1.35,.12,1.22,-.85,.78,-2.3,wood);
 for(const x of [-1.42,-.28])for(const z of [-2.82,-1.78])B(.085,.72,.085,x,.36,z,metal);
