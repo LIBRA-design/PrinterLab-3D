@@ -227,7 +227,7 @@ for(const x of [4.22,5.98])for(const z of [6.24,6.72])B(.07,.10,.07,x,.08,z,cred
 B(.72,.12,.40,4.48,1.20,6.42,credenzaEdge);
 for(let i=0;i<3;i++){B(.018,.30,.34,4.18+i*.22,1.38,6.42,spawnMetal);B(.18,.035,.28,4.18+i*.22,1.23,6.42,[M(0x647d86),M(0x9a7650),M(0x6b777b)][i])}
 B(.38,.055,.28,5.42,1.19,6.42,spawnWood);
-for(let i=0;i<3;i++)B(.30,.012,.20,5.42,1.225+i*.015,6.42,shopPaper);
+for(let i=0;i<3;i++)B(.30,.012,.20,5.42,1.225+i*.015,6.42,spawnWood);
 const lampStem=new THREE.Mesh(new THREE.CylinderGeometry(.018,.025,.34,8),credenzaBrass);lampStem.position.set(5.82,1.35,6.42);scene.add(lampStem);
 const lampShade=new THREE.Mesh(new THREE.ConeGeometry(.16,.13,12),M(0x34434a,.6));lampShade.position.set(5.82,1.56,6.42);lampShade.rotation.x=Math.PI;scene.add(lampShade);
 const lampLight=new THREE.PointLight(0xffd99a,5,2.2);lampLight.position.set(5.82,1.48,6.32);scene.add(lampLight);
@@ -310,7 +310,7 @@ shopSupply(-4.90,.99,-4.67,.23,.055,.12,M(0x343b42,.55));shopSupply(-4.90,1.03,-
 const tapeRing=new THREE.Mesh(new THREE.TorusGeometry(.075,.018,8,20),M(0xb8b9b3,.55));tapeRing.position.set(-7.35,1.02,-4.30);scene.add(tapeRing);
 for(let i=0;i<3;i++){const pen=shopSupply(-7.10+i*.09,1.0,-4.67,.018,.018,.25,[M(0x254b68),M(0x9b3e42),M(0x30363b)][i]);pen.rotation.y=(i-1)*.10}
 shopSupply(-7.27,1.0,-4.47,.34,.018,.035,M(0xc0b9a7,.5));
-for(let i=0;i<5;i++){const sheet=shopSupply(4.45+(i%2)*.025,.96+i*.009,-4.67+(i%3)*.018,.34,.006,.46,shopPaper);sheet.rotation.y=(i-2)*.018}
+for(let i=0;i<5;i++){const sheet=shopSupply(-5.90+(i%2)*.025,.96+i*.009,-4.67+(i%3)*.018,.34,.006,.46,shopPaper);sheet.rotation.y=(i-2)*.018}
 const counterNotice=document.createElement('canvas');counterNotice.width=512;counterNotice.height=256;const cn=counterNotice.getContext('2d');cn.fillStyle='#f3efe4';cn.fillRect(0,0,512,256);cn.fillStyle='#31576b';cn.fillRect(0,0,512,58);cn.fillStyle='#fff';cn.font='bold 30px Arial';cn.fillText('DOCUMENT SERVICES',18,40);cn.fillStyle='#26323a';cn.font='bold 25px Arial';cn.fillText('PRINT  •  COPY  •  SCAN',20,112);cn.font='20px Arial';cn.fillText('Please prepare your files and originals.',20,158);cn.fillText('Ask at the counter for assistance.',20,194);
 const counterSign=new THREE.Mesh(new THREE.PlaneGeometry(1.08,.54),new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(counterNotice)}));counterSign.position.set(-5.90,1.24,-4.05);counterSign.rotation.y=Math.PI;scene.add(counterSign);
 // Paper-stock shelving along the right wall, away from the printer approach.
