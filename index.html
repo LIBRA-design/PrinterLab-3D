@@ -199,7 +199,7 @@ else{try{THREE=await import('https://cdn.jsdelivr.net/npm/three@0.160.0/build/th
 const scene=new THREE.Scene();scene.background=new THREE.Color(0x9aa8b5);scene.fog=new THREE.Fog(0x9aa8b5,13,34);
 const camera=new THREE.PerspectiveCamera(72,innerWidth/innerHeight,.1,80);camera.position.set(0,1.65,6);
 const renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:'high-performance'});renderer.setPixelRatio(Math.min(devicePixelRatio,1.5));renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.05;document.body.appendChild(renderer.domElement);
-scene.add(new THREE.HemisphereLight(0xe7f2ff,0x61564b,2));const sun=new THREE.DirectionalLight(0xffe6c2,2.2);sun.position.set(-5,9,5);sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);sun.shadow.camera.left=-12;sun.shadow.camera.right=12;sun.shadow.camera.top=12;sun.shadow.camera.bottom=-12;sun.shadow.bias=-0.0003;scene.add(sun);
+scene.add(new THREE.HemisphereLight(0xe7f2ff,0x61564b,1.05));const sun=new THREE.DirectionalLight(0xffe6c2,.28);sun.position.set(-5,9,5);sun.castShadow=false;scene.add(sun);
 const M=(c,r=.8)=>new THREE.MeshStandardMaterial({color:c,roughness:r});
 // Shared procedural surface finishes keep furniture detailed without per-object texture overhead.
 const furnitureTextureCache=new Map();
@@ -598,7 +598,8 @@ const boardTexture=new THREE.CanvasTexture(boardCanvas);boardTexture.colorSpace=
 const boardText=new THREE.Mesh(new THREE.PlaneGeometry(2.32,1.305),new THREE.MeshBasicMaterial({map:boardTexture}));
 boardText.position.set(1.75,2.95,-6.635);scene.add(boardText);
 B(1.35,.045,.16,1.75,2.10,-6.62,M(0x89939a));
-for(let x=-5;x<=5;x+=5){const panel=B(1.4,.08,.65,x,5.98,-1,M(0xf4f0e5));panel.castShadow=false;const lamp=new THREE.PointLight(0xffedcf,24,9);lamp.position.set(x,5.65,-1);scene.add(lamp)}
+// Six flush ceiling LED panels in a balanced 3-by-2 isometric room grid. The ceiling remains fully sealed; lighting is entirely interior.
+for(const z of [-3.8,3.8])for(const x of [-4.8,0,4.8]){const panel=B(1.45,.07,.72,x,5.965,z,M(0xf5f1e7));panel.castShadow=false;panel.receiveShadow=false;const diffuser=B(1.30,.018,.58,x,5.92,z,M(0xfff8df));diffuser.castShadow=false;diffuser.receiveShadow=false;const glow=new THREE.MeshStandardMaterial({color:0xfff1c9,emissive:0xffe6ad,emissiveIntensity:1.15,roughness:.5});const luminous=new THREE.Mesh(new THREE.BoxGeometry(1.20,.012,.48),glow);luminous.position.set(x,5.905,z);scene.add(luminous);const lamp=new THREE.PointLight(0xffedcf,15,9,1.7);lamp.position.set(x,5.72,z);scene.add(lamp)}
 // L3210 front details and output lip
 P(1.32,.025,.025,0,.34,.98,dark);P(1.72,.018,.018,0,.89,.955,dark);
 // Office supplies kept clear of the workstation's keyboard and monitor area
