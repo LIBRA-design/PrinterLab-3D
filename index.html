@@ -302,8 +302,9 @@ const outputLip=new THREE.Mesh(new THREE.BoxGeometry(1.12,.055,.045),dark);outpu
 P(.49,.59,.045,.76,.49,.974,dark);
 P(.43,.49,.018,.76,.48,1.004,M(0x34383a));
 const inkTankTargets=[];const inkTankMeta=[{id:'BK',name:'BLACK',purpose:'Black ink is used for text and monochrome document details.'},{id:'Y',name:'YELLOW',purpose:'Yellow ink contributes to color images and mixed-color output.'},{id:'M',name:'MAGENTA',purpose:'Magenta ink contributes to red, pink, and other mixed-color output.'},{id:'C',name:'CYAN',purpose:'Cyan ink contributes to blue, green, and other mixed-color output.'}];
-for(let i=0;i<4;i++){const x=.61+i*.1;const tankWindow=P(.075,.31,.025,x,.43,1.019,tankColors[i]);tankWindow.userData={inkTank:inkTankMeta[i].id,label:inkTankMeta[i].name+' INK TANK WINDOW'};inkTankTargets.push(tankWindow);P(.075,.035,.028,x,.61,1.02,M(0x090b0c))}
-for(let i=0;i<4;i++)P(.065,.035,.018,.61+i*.1,.78,1.012,M(0x090b0c));
+const inkTankCaps=[];
+for(let i=0;i<4;i++){const x=.61+i*.1;const tankWindow=P(.075,.31,.025,x,.43,1.019,tankColors[i]);tankWindow.userData={inkTank:inkTankMeta[i].id,label:inkTankMeta[i].name+' INK TANK WINDOW'};inkTankTargets.push(tankWindow);P(.075,.035,.028,x,.61,1.02,M(0x090b0c));const cap=P(.065,.035,.018,x,.78,1.012,M(0x090b0c));inkTankCaps.push(cap)}
+
 // Top control row.
 let printerPowerButton=null;for(let i=0;i<4;i++){const b=new THREE.Mesh(new THREE.CylinderGeometry(.045,.045,.025,18),M(i===0?0x39463c:0x555b60));b.position.set(-.78+i*.16,1.09,.66);printer.add(b)}
 P(.72,.025,.22,-.55,1.09,.67,plastic);
@@ -460,7 +461,9 @@ document.querySelector('#refill-safety-check').addEventListener('change',renderR
 document.querySelector('#refill-action').addEventListener('click',()=>{
  if(refillStage===0){if(document.querySelector('#refill-bottle-color').value!==selectedInkTank){document.querySelector('#refill-feedback').textContent='INCORRECT BOTTLE · Match the bottle label to '+selectedInkTank+'.';return}refillStage=1}
  else if(refillStage===1){if(!document.querySelector('#refill-safety-check').checked){renderRefillTraining();return}refillStage=2}
+ else if(refillStage===3){inkTankCaps[['BK','Y','M','C'].indexOf(selectedInkTank)].rotation.x=-1.15;refillStage=4}
  else if(refillStage===5){inkLevels[selectedInkTank]=100;saveInkLevels();renderInkLevels();refillStage=6}
+ else if(refillStage===7){inkTankCaps[['BK','Y','M','C'].indexOf(selectedInkTank)].rotation.x=0;refillStage=8}
  else if(refillStage===8){resetRefillTraining();return}
  else refillStage++;
  renderRefillTraining();
