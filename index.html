@@ -159,7 +159,7 @@ P(2.05,.88,1.9,0,.48,0,white);
 P(2.01,.08,1.86,0,.94,0,plastic);
 // Scanner glass and lid
 P(1.96,.10,1.78,0,1.015,-.015,dark);
-P(1.78,.018,1.52,0,1.075,-.015,glass);
+const scannerGlass=P(1.78,.018,1.52,0,1.075,-.015,glass);scannerGlass.userData={interactionType:'scanner-glass',label:'SCANNER GLASS'};
 const lidPivot=new THREE.Group();lidPivot.position.set(0,1.08,-.78);printer.add(lidPivot);
 const lidMesh=new THREE.Mesh(new THREE.BoxGeometry(1.96,.105,1.62),plastic);lidMesh.position.set(0,.045,.78);lidMesh.castShadow=true;lidPivot.add(lidMesh);
 const lidInset=new THREE.Mesh(new THREE.BoxGeometry(1.72,.018,1.38),dark);lidInset.position.set(0,.105,.78);lidPivot.add(lidInset);
@@ -260,40 +260,26 @@ function createPhysicalDocument(id,title,position,source='original',settings={})
 }
 const inputSamples=[['text','Office Notes'],['report','Monthly Office Report'],['photo','Sample Photograph'],['id','ID Photo Layout'],['blank','Blank A4 Document'],['long','Long Bond Paper Document']];
 inputSamples.forEach((d,i)=>{const col=i%3,row=Math.floor(i/3);createPhysicalDocument(d[0],d[1],new THREE.Vector3(inputTable.x-.62+col*.62,1.19,inputTable.z-.34+row*.66))});
-const raycaster=new THREE.Raycaster();raycaster.far=4.8;const aimCenter=new THREE.Vector2(0,0),targetInfo=document.querySelector('#target-info');let aimedDocument=null,aimedTable=null;
+const raycaster=new THREE.Raycaster();raycaster.far=5.5;const aimCenter=new THREE.Vector2(0,0),targetInfo=document.querySelector('#target-info');let aimedDocument=null,aimedTable=null,aimedSurfaceHit=null;
 function updatePageAction(){
- raycaster.setFromCamera(aimCenter,camera);
- const hits=raycaster.intersectObjects(carriedPage?[inputTable.surface,outputTable.surface]:physicalDocs.filter(d=>d!==scanDocumentMesh||!d.userData.onScanner),false);
- aimedDocument=null;aimedTable=null;let label='';
- if(hits.length){const hit=hits[0].object;if(hit.userData.physical){aimedDocument=hit;label=hit.userData.title+' · '+(hit.userData.source==='print'?'Printed sheet':'Original document')+' · '+(hit.userData.settings?.size||'A4')}else if(hit.userData.interactionType==='document-table'){aimedTable=hit;label=hit.userData.label+' · valid placement surface'}}
- if(carriedPage){pageAction.hidden=!aimedTable;pageAction.textContent='Place '+carriedPage.userData.title;}
- else{pageAction.hidden=!aimedDocument;pageAction.textContent=aimedDocument?'Pick up '+aimedDocument.userData.title:'Pick up document'}
+ raycaster.setFromCamera(aimCenter,camera);aimedDocument=null;aimedTable=null;aimedSurfaceHit=null;let label='';
+ if(!carriedPage){const hits=raycaster.intersectObjects(physicalDocs.filter(d=>d!==scanDocumentMesh||!d.userData.onScanner),false);if(hits.length){aimedDocument=hits[0].object;label=aimedDocument.userData.title+' · '+(aimedDocument.userData.source==='print'?'Printed sheet':'Original document')+' · '+(aimedDocument.userData.settings?.size||'A4')}}
+ else{const hits=raycaster.intersectObjects(scene.children,true);aimedSurfaceHit=hits.find(h=>h.object!==carriedPage&&!h.object.userData.physical&&h.object.visible!==false&&h.face&&h.face.normal.y>-.15);if(aimedSurfaceHit){const obj=aimedSurfaceHit.object;if(obj.userData.interactionType==='document-table'){aimedTable=obj;label=obj.userData.label+' · placement surface'}else if(obj===scannerGlass){label='SCANNER GLASS · place original here'}else{label='PLACE ON '+(obj.userData.label||obj.name||'SURFACE')}}}
+ if(carriedPage){pageAction.hidden=!aimedSurfaceHit;pageAction.textContent='Place '+carriedPage.userData.title}else{pageAction.hidden=!aimedDocument;pageAction.textContent=aimedDocument?'Pick up '+aimedDocument.userData.title:'Pick up document'}
  targetInfo.style.display=label?'block':'none';targetInfo.textContent=label;
 }
 function nearestDocument(){return aimedDocument}
 function carryDocument(d){carriedPage=d;finishedPages=finishedPages.filter(p=>p!==d);msg.textContent='PICKED UP: '+d.userData.title}
-function placeCarriedDocument(){
- if(!carriedPage)return;
- const p=carriedPage;
- if(openedLid&&camera.position.distanceTo(new THREE.Vector3(-.85,1.7,-2.3))<3.2){
-  p.position.set(-.85,1.53,-2.3);p.rotation.set(0,0,0);p.userData.onScanner=true;originalOnGlass=true;scannerOriginal.visible=false;
-  scanDocumentMesh=p;document.querySelector('#original-summary').textContent=p.userData.title+' placed face down.';document.querySelector('#scan-status').textContent='Original aligned. Close the scanner lid.';document.querySelector('#original-place').disabled=true;document.querySelector('#original-remove').disabled=false;
- }else{
-  const atInput=camera.position.distanceTo(new THREE.Vector3(inputTable.x,1.5,inputTable.z))<camera.position.distanceTo(new THREE.Vector3(outputTable.x,1.5,outputTable.z));
-  const table=atInput?inputTable:outputTable;
-  p.position.set(table.x,table.top+.035,table.z);p.rotation.set(0,0,0);p.userData.onScanner=false;
- }
- carriedPage=null;msg.textContent='DOCUMENT PLACED';updatePageAction();
+function placeDocumentAtHit(hit){
+ if(!carriedPage||!hit)return false;const p=carriedPage,obj=hit.object;
+ if(obj===scannerGlass){if(!openedLid){document.querySelector('#scan-status').textContent='Open scanner lid first.';return false}p.position.set(-.85,.86+.1*.58+.012,-2.3);p.rotation.set(0,0,0);p.userData.onScanner=true;originalOnGlass=true;scannerOriginal.visible=false;scanDocumentMesh=p;document.querySelector('#original-summary').textContent=p.userData.title+' placed face down.';document.querySelector('#scan-status').textContent='Original aligned. Close the scanner lid.';document.querySelector('#original-place').disabled=true;document.querySelector('#original-remove').disabled=false;document.querySelector('#scan-start').disabled=true}
+ else{const normal=hit.face.normal.clone().transformDirection(obj.matrixWorld).normalize();p.position.copy(hit.point).addScaledVector(normal,.012);p.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),normal);p.userData.onScanner=false;if(scanDocumentMesh===p){scanDocumentMesh=null;originalOnGlass=false}}
+ carriedPage=null;msg.textContent='PLACED: '+p.userData.title;return true;
 }
-pageAction.onclick=()=>{if(carriedPage){if(!aimedTable)return;const table=aimedTable===inputTable.surface?inputTable:outputTable;const p=carriedPage;p.position.set(table.x,table.top+.035,table.z);p.rotation.set(0,0,0);p.userData.onScanner=false;carriedPage=null;msg.textContent='DOCUMENT PLACED ON '+aimedTable.userData.label;updatePageAction()}else if(aimedDocument){carryDocument(aimedDocument);msg.textContent='CARRYING '+aimedDocument.userData.title;updatePageAction()}};
+function placeCarriedDocument(){if(!carriedPage)return;if(!openedLid){document.querySelector('#scan-status').textContent='Open scanner lid first.';return}const p=carriedPage;p.position.set(-.85,.86+.1*.58+.012,-2.3);p.rotation.set(0,0,0);p.userData.onScanner=true;originalOnGlass=true;scannerOriginal.visible=false;scanDocumentMesh=p;document.querySelector('#original-summary').textContent=p.userData.title+' placed face down.';document.querySelector('#scan-status').textContent='Original aligned. Close the scanner lid.';document.querySelector('#original-place').disabled=true;document.querySelector('#original-remove').disabled=false;document.querySelector('#scan-start').disabled=true;carriedPage=null;msg.textContent='ORIGINAL PLACED ON SCANNER'}
+pageAction.onclick=()=>{if(carriedPage){if(aimedSurfaceHit&&placeDocumentAtHit(aimedSurfaceHit))updatePageAction()}else if(aimedDocument){carryDocument(aimedDocument);msg.textContent='CARRYING '+aimedDocument.userData.title;updatePageAction()}};
 let scanDocumentMesh=null;
-document.querySelector('#original-place').onclick=()=>{if(!openedLid){document.querySelector('#scan-status').textContent='Open scanner lid first.';return}if(!carriedPage){document.querySelector('#scan-status').textContent='Pick up a document from the DOCUMENT INPUT table first.';return}placeCarriedDocument()};
-document.querySelector('#original-remove').onclick=()=>{if(scanBusy)return;if(scanDocumentMesh){scanDocumentMesh.userData.onScanner=false;carryDocument(scanDocumentMesh);scanDocumentMesh=null}originalOnGlass=false;document.querySelector('#original-summary').textContent='No original on glass.';document.querySelector('#original-place').disabled=false;document.querySelector('#original-remove').disabled=true;document.querySelector('#scan-start').disabled=true;document.querySelector('#scan-status').textContent='Remove or place an original to continue.';document.querySelector('#scan-preview').hidden=true};
-document.querySelector('#scan-start').onclick=()=>{if(!originalOnGlass||openedLid||!scanDocumentMesh){document.querySelector('#scan-status').textContent='Place a document face down and close the lid first.';return}scanBusy=true;scanElapsed=0;scanComplete=false;document.querySelector('#scan-start').disabled=true;document.querySelector('#scan-status').textContent='Scanning '+scanDocumentMesh.userData.title+'…';closePrinterPanel()};
-
-document.querySelector('#original-place').onclick=()=>{if(!openedLid){document.querySelector('#scan-status').textContent='Open the scanner lid first.';return}originalOnGlass=true;scannerOriginal.visible=true;document.querySelector('#original-summary').textContent='Office Notes placed face down.';document.querySelector('#original-place').disabled=true;document.querySelector('#original-remove').disabled=false;document.querySelector('#scan-status').textContent='Original aligned. Close the lid.';scanComplete=false;document.querySelector('#scan-preview').hidden=true};
-document.querySelector('#original-remove').onclick=()=>{if(scanBusy)return;originalOnGlass=false;scannerOriginal.visible=false;document.querySelector('#original-summary').textContent='No original on glass.';document.querySelector('#original-place').disabled=false;document.querySelector('#original-remove').disabled=true;document.querySelector('#scan-start').disabled=true;document.querySelector('#scan-status').textContent='Waiting for an original.';document.querySelector('#scan-preview').hidden=true};
-document.querySelector('#scan-start').onclick=()=>{if(!originalOnGlass||openedLid){document.querySelector('#scan-status').textContent='Place an original and close the lid first.';return}scanBusy=true;scanElapsed=0;document.querySelector('#scan-start').disabled=true;document.querySelector('#scan-status').textContent='Scanning original…';closePrinterPanel()};
+document.querySelector('#original-place').onclick=()=>{if(!carriedPage){document.querySelector('#scan-status').textContent='Pick up the document you want to scan, then place it on the glass.';return}placeCarriedDocument()};
 document.querySelector('#scan-copy').onclick=()=>{if(!scanComplete)return;const copies=Number(document.querySelector('#scan-copies').value),mode=document.querySelector('#scan-mode').value;activeJob={doc:scanDocumentMesh?scanDocumentMesh.userData.docId:'text',copies,settings:{size:'A4',orientation:'Portrait',color:mode,quality:'Standard',margins:'Normal',range:'1'},totalPages:copies,state:'queued',reason:'Scanned '+(scanDocumentMesh?scanDocumentMesh.userData.title:'original')};printedPages=0;printPageTotal=copies;renderJobStatus();updateQueueProgress();const issues=jobProblems(activeJob);if(issues.length){activeJob.state='paused';activeJob.reason=issues.join(' ');document.querySelector('#scan-status').textContent=issues.join(' ');return}beginOrPauseJob();document.querySelector('#scan-status').textContent='Copy job sent to printer.';closePrinterPanel()};
 addEventListener('keydown',e=>{const k=e.key.toLowerCase();if(computerOpen||panelOpen)return;if(k==='w')forward=1;if(k==='s')forward=-1;if(k==='a')side=-1;if(k==='d')side=1;if(k==='e')interact()});addEventListener('keyup',e=>{const k=e.key.toLowerCase();if(k==='w'||k==='s')forward=0;if(k==='a'||k==='d')side=0});
 let dragging=false,lx=0,ly=0;renderer.domElement.addEventListener('pointerdown',e=>{if(e.pointerType==='mouse'){dragging=true;lx=e.clientX;ly=e.clientY}});addEventListener('pointerup',()=>dragging=false);addEventListener('pointermove',e=>{if(dragging){yaw-=(e.clientX-lx)*.004;pitch=Math.max(-1.2,Math.min(1.2,pitch-(e.clientY-ly)*.004));lx=e.clientX;ly=e.clientY;orient()}});
