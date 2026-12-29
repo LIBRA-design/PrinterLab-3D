@@ -316,7 +316,7 @@ for(let level=0;level<3;level++){
 }
 // Labeled paper cartons and spare stock on the lowest shelf.
 for(let i=0;i<2;i++){B(.43,.40,.72,7.40,.52,-4.0+i*1.18,shopBox);B(.012,.22,.38,7.175,.53,-4.0+i*1.18,shopPaper)}
-// Customer waiting corner: chairs sit at opposite sides of the table and face inward.
+// Customer waiting corner relocated to the open central-rear zone.
 const chairMat=M(0x46535a,.72),chairCushion=M(0x777d7d,.9);
 function shopChair(x,z,turn=0){
  const g=new THREE.Group();g.position.set(x,0,z);g.rotation.y=turn;scene.add(g);
@@ -325,12 +325,13 @@ function shopChair(x,z,turn=0){
  for(const dx of [-.25,.25])for(const dz of [-.22,.22])part(.045,.48,.045,dx,.24,dz,spawnMetal);
  part(.07,.055,.48,-.30,.70,0,chairMat);part(.07,.055,.48,.30,.70,0,chairMat);
 }
-// The table occupies x=5.075..6.125 and z=2.06..2.64.
-// Each chair is rotated toward the table and has a 0.23 m clearance.
-B(1.05,.58,.58,5.60,.29,2.35,shopCounterWood);B(1.12,.06,.64,5.60,.60,2.35,shopTrim);
-for(let i=0;i<3;i++)B(.62,.006,.42,5.60,.64+i*.008,2.35,shopPaper);
-shopChair(4.55,2.35,Math.PI/2);
-shopChair(6.65,2.35,-Math.PI/2);
+// Furniture footprint: table x=-0.525..0.525, z=3.01..3.59.
+// Chairs are placed at its front and rear with 0.47 m clear gaps.
+// This moves the waiting area away from the crowded right-side stock shelving and counter.
+B(1.05,.58,.58,0,.29,3.30,shopCounterWood);B(1.12,.06,.64,0,.60,3.30,shopTrim);
+for(let i=0;i<3;i++)B(.62,.006,.42,0,.64+i*.008,3.30,shopPaper);
+shopChair(0,2.25,0);
+shopChair(0,4.35,Math.PI);
 // Wall-mounted price/service board on the right wall, facing into the room.
 const priceCanvas=document.createElement('canvas');priceCanvas.width=640;priceCanvas.height=800;const pg=priceCanvas.getContext('2d');pg.fillStyle='#f1eee5';pg.fillRect(0,0,640,800);pg.fillStyle='#34586a';pg.fillRect(0,0,640,120);pg.fillStyle='#fff';pg.font='bold 52px Arial';pg.fillText('SHOP SERVICES',34,78);pg.fillStyle='#26323a';pg.font='bold 31px Arial';[['B&W PRINT','A4 DOCUMENT'],['COLOR PRINT','A4 DOCUMENT'],['PHOTOCOPY','PER PAGE'],['SCANNING','DIGITAL COPY']].forEach((a,i)=>{const y=210+i*130;pg.fillText(a[0],38,y);pg.font='22px Arial';pg.fillStyle='#66737a';pg.fillText(a[1],40,y+38);pg.fillStyle='#26323a';pg.font='bold 31px Arial';pg.fillText('ASK FOR RATE',390,y);pg.fillRect(38,y+58,560,2)});pg.font='20px Arial';pg.fillStyle='#6b7478';pg.fillText('Sample menu • confirm current shop pricing',38,750);
 const priceBoard=new THREE.Mesh(new THREE.PlaneGeometry(1.35,1.68),new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(priceCanvas),side:THREE.DoubleSide}));priceBoard.position.set(7.875,3.35,-.15);priceBoard.rotation.y=-Math.PI/2;scene.add(priceBoard);
