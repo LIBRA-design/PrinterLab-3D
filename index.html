@@ -455,7 +455,7 @@ function renderRefillTraining(){
  fill.style.width=(refillStage>=5?100:Math.round(refillStage/8*100))+'%';
  document.querySelector('#refill-feedback').textContent=refillStage===8?'SIMULATION COMPLETE · '+selectedInkTank+' set to 100% in local training data.':'Selected tank: '+selectedInkTank+' · Bottle must match this color.';
 }
-function resetRefillTraining(){refillStage=0;document.querySelector('#refill-safety-check').checked=false;renderRefillTraining()}
+function resetRefillTraining(){refillStage=0;inkTankCaps.forEach(cap=>cap.rotation.x=0);document.querySelector('#refill-safety-check').checked=false;renderRefillTraining()}
 document.querySelector('#refill-bottle-color').addEventListener('change',e=>{if(e.target.value!==selectedInkTank){document.querySelector('#refill-feedback').textContent='BOTTLE MISMATCH · Select the '+inkTankInfo[selectedInkTank].name+' bottle for this tank.'}else{document.querySelector('#refill-feedback').textContent='Bottle color matches the selected tank.'}});
 document.querySelector('#refill-safety-check').addEventListener('change',renderRefillTraining);
 document.querySelector('#refill-action').addEventListener('click',()=>{
