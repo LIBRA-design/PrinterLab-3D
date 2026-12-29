@@ -197,6 +197,8 @@ scene.add(new THREE.HemisphereLight(0xe7f2ff,0x61564b,2));const sun=new THREE.Di
 const M=(c,r=.8)=>new THREE.MeshStandardMaterial({color:c,roughness:r});
 function B(w,h,d,x,y,z,m){const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);o.position.set(x,y,z);o.castShadow=true;o.receiveShadow=true;scene.add(o);return o}
 B(16,.2,14,0,-.12,0,M(0x777d82));B(16,6,.2,0,3,-7,M(0xe4e1d8));B(.2,6,14,-8,3,0,M(0xd8d7d0));B(.2,6,14,8,3,0,M(0xd8d7d0));
+// Close the missing entrance-side wall (+Z). The blue surface seen when turning away from the printer was the blue-grey scene background/fog showing through this open side.
+const entranceWall=new THREE.Mesh(new THREE.BoxGeometry(16,6,.2),new THREE.MeshStandardMaterial({color:0xe4e1d8,roughness:.88,side:THREE.DoubleSide}));entranceWall.position.set(0,3,7);scene.add(entranceWall);
 for(let x=-5;x<=5;x+=5){const l=new THREE.PointLight(0xffedcf,35,10);l.position.set(x,4.5,-1);scene.add(l)}
 // Computer workstation: proportioned desk, monitor, keyboard, mouse and PC
 const wood=M(0x604735,.72),woodDark=M(0x493328,.82),metal=M(0x343b42,.62),screen=M(0x182a36,.28),keyMat=M(0x20262c,.62);
