@@ -141,11 +141,11 @@ B(.055,.055,.018,-6.12,.89,-1.632,M(0x75b98a));
 for(let i=0;i<5;i++)B(.25,.012,.012,-6.12,.42+i*.055,-1.632,M(0x11171c));
 B(.08,.08,.025,-6.12,.77,-1.63,M(0x11171c));
 // Separate printer stand beside the computer desk
-B(2.0,.12,1.65,-.85,.78,-2.3,wood);
-for(const x of [-1.72,.02])for(const z of [-2.98,-1.62])B(.10,.72,.10,x,.36,z,metal);
-B(1.92,.07,1.57,-.85,.17,-2.3,woodDark);
+B(1.68,.12,1.42,-.85,.78,-2.3,wood);
+for(const x of [-1.57,-.13])for(const z of [-2.91,-1.69])B(.09,.72,.09,x,.36,z,metal);
+B(1.62,.07,1.36,-.85,.17,-2.3,woodDark);
 // Epson EcoTank L3210 — compact black all-in-one ink tank printer
-const printer=new THREE.Group();printer.position.set(-.85,.86,-2.3);scene.add(printer);
+const printer=new THREE.Group();printer.position.set(-.85,.86,-2.3);printer.scale.setScalar(.78);scene.add(printer);
 function P(w,h,d,x,y,z,m){const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);o.position.set(x,y,z);o.castShadow=true;o.receiveShadow=true;printer.add(o);return o}
 const white=M(0x17191b,.58),dark=M(0x080a0c,.48),plastic=M(0x25282b,.62),glass=M(0x111a20,.22);
 const tankColors=[M(0x17191b,.35),M(0xd5c82b,.35),M(0xc34b82,.35),M(0x36a6c9,.35)];
@@ -269,8 +269,61 @@ document.querySelector('#job-send').onclick=()=>{const copies=Math.max(1,Math.mi
 function cancelJob(){if(!activeJob||activeJob.state==='done')return;activeJob.state='cancelled';printBusy=false;if(activeSheet){scene.remove(activeSheet);activeSheet.geometry.dispose();activeSheet=null}printerStatus.textContent='JOB CANCELLED';document.querySelector('#job-validation').textContent='Print job cancelled.';renderJobStatus()}
 document.querySelector('#queue-cancel').onclick=cancelJob;document.querySelector('#queue-resume').onclick=beginOrPauseJob;
 document.querySelector('#device-resume').onclick=()=>{if(activeJob&&activeJob.state==='paused')beginOrPauseJob();else if(activeJob)queue.classList.add('open');else msg.textContent='No print job has been sent from the computer yet.'};
-function spawnPrintSheet(){const paperLengths={'A4':1.28,'Short (Letter · 8.5 × 11 in)':1.19,'Long (8.5 × 13 in)':1.41};const sheetLength=paperLengths[activeJob.settings.size]||1.28;activeSheet=new THREE.Mesh(new THREE.BoxGeometry(.92,.012,sheetLength),M(0xf7f5ed,.92));activeSheet.castShadow=true;scene.add(activeSheet);printElapsed=0}
-function updatePhysicalPrint(dt){if(!printBusy||!activeJob)return;if(!activeSheet)spawnPrintSheet();printElapsed+=dt;const t=Math.min(1,printElapsed/3.4),path=[{t:0,p:[0,1.45,-1.15]},{t:.22,p:[0,1.32,-.72]},{t:.48,p:[0,1.24,-.12]},{t:.72,p:[0,1.20,.55]},{t:1,p:[0,.33,1.42]}];let a=path[0],b=path[path.length-1];for(let i=0;i<path.length-1;i++)if(t>=path[i].t&&t<=path[i+1].t){a=path[i];b=path[i+1];break}const q=(t-a.t)/(b.t-a.t),v=new THREE.Vector3(a.p[0]+(b.p[0]-a.p[0])*q,a.p[1]+(b.p[1]-a.p[1])*q,a.p[2]+(b.p[2]-a.p[2])*q);activeSheet.position.copy(printer.localToWorld(v));if(t>=1){printedPages++;paperSheets=Math.max(0,paperSheets-1);paperLoaded=paperSheets>0;document.querySelector('#paper-count').textContent=paperSheets+' sheets • A4';scene.remove(activeSheet);activeSheet.geometry.dispose();activeSheet=null;updateQueueProgress();renderJobStatus();if(printedPages>=printPageTotal){printBusy=false;activeJob.state='done';printerStatus.textContent='PRINT COMPLETE';document.querySelector('#job-validation').textContent='Print complete · '+printedPages+' pages produced.';renderJobStatus()}}}
+function createPrintedPageTexture(job){
+ const canvas=document.createElement('canvas'),ctx=canvas.getContext('2d');
+ const long=job.settings.size==='Long (8.5 × 13 in)',short=job.settings.size==='Short (Letter · 8.5 × 11 in)';
+ const landscape=job.settings.orientation==='Landscape';
+ const ratio=long?13/8.5:short?11/8.5:job.settings.size==='A5'?1.414:1.414;
+ const w=landscape?900:680,h=landscape?Math.round(900/ratio):Math.round(680*ratio);
+ canvas.width=w;canvas.height=h;
+ const ink=job.settings.color==='bw'?'#202020':'#26384a',accent=job.settings.color==='bw'?'#555':'#276b91';
+ ctx.fillStyle='#fff';ctx.fillRect(0,0,w,h);
+ const margin=Math.round(w*.09),right=w-margin;
+ ctx.fillStyle=accent;ctx.fillRect(margin,margin,w-margin*2,Math.max(8,h*.012));
+ const title=computerFiles[job.doc].title;
+ ctx.fillStyle=ink;ctx.font='bold '+Math.round(w*.045)+'px Arial';ctx.fillText(title,margin,margin+h*.09);
+ ctx.fillStyle='#68737d';ctx.font=Math.round(w*.018)+'px Arial';
+ ctx.fillText('PRINTERLAB OFFICE DOCUMENT  •  '+job.settings.size.toUpperCase(),margin,margin+h*.125);
+ ctx.strokeStyle='#c7cdd2';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(margin,margin+h*.15);ctx.lineTo(right,margin+h*.15);ctx.stroke();
+ if(job.doc==='photo'||job.doc==='id'){
+  const x=margin,y=margin+h*.19,iw=w-margin*2,ih=h*.28;
+  if(job.settings.color==='bw'){ctx.fillStyle='#d8d8d8';ctx.fillRect(x,y,iw,ih);ctx.fillStyle='#777';ctx.beginPath();ctx.arc(x+iw*.5,y+ih*.36,ih*.16,0,Math.PI*2);ctx.fill();ctx.fillRect(x+iw*.27,y+ih*.58,iw*.46,ih*.35)}
+  else{const g=ctx.createLinearGradient(x,y,x+iw,y+ih);g.addColorStop(0,'#91c8d5');g.addColorStop(.55,'#d9c59c');g.addColorStop(1,'#557d68');ctx.fillStyle=g;ctx.fillRect(x,y,iw,ih);ctx.fillStyle='#f0dfb4';ctx.beginPath();ctx.arc(x+iw*.7,y+ih*.3,ih*.16,0,Math.PI*2);ctx.fill();ctx.fillStyle='#476b57';ctx.fillRect(x+iw*.1,y+ih*.65,iw*.8,ih*.35)}
+ } else {
+  ctx.fillStyle=ink;ctx.font='bold '+Math.round(w*.025)+'px Arial';ctx.fillText(job.doc==='report'?'MONTHLY OFFICE REPORT':'OFFICE NOTES',margin,margin+h*.205);
+  ctx.fillStyle='#424b53';ctx.font=Math.round(w*.017)+'px Arial';
+  const lines=job.doc==='report'?['Summary of monthly office activities and operational results.','This report presents a concise overview of completed tasks,','administrative updates, and planned activities for the next period.','Key observations and follow-up actions are listed below.']:['This document contains office notes and reminders.','Please review the items below and follow up as needed.','• Check pending documents','• Update the office records','• Prepare the next work schedule'];
+  let yy=margin+h*.25;for(const line of lines){ctx.fillText(line,margin,yy);yy+=h*.035}
+ }
+ const lineStart=margin+h*(job.doc==='photo'||job.doc==='id'?.55:.43);
+ ctx.strokeStyle='#d6dadd';ctx.lineWidth=2;
+ for(let n=0;n<7;n++){const yy=lineStart+n*h*.045;if(yy>h-margin-h*.08)break;ctx.beginPath();ctx.moveTo(margin,yy);ctx.lineTo(right-(n%3)*w*.08,yy);ctx.stroke()}
+ ctx.fillStyle='#77818a';ctx.font=Math.round(w*.014)+'px Arial';ctx.fillText('Printed with PrinterLab 3D Simulator',margin,h-margin*.55);
+ ctx.fillText('Page '+(printedPages+1),right-w*.12,h-margin*.55);
+ const texture=new THREE.CanvasTexture(canvas);texture.colorSpace=THREE.SRGBColorSpace;texture.anisotropy=renderer.capabilities.getMaxAnisotropy();return texture
+}
+function spawnPrintSheet(){
+ const paperLengths={'A4':1.28,'Short (Letter · 8.5 × 11 in)':1.19,'Long (8.5 × 13 in)':1.41};
+ const sheetLength=paperLengths[activeJob.settings.size]||1.28;
+ const texture=createPrintedPageTexture(activeJob);
+ const material=new THREE.MeshStandardMaterial({map:texture,color:0xffffff,roughness:.94,side:THREE.DoubleSide});
+ activeSheet=new THREE.Mesh(new THREE.BoxGeometry(.92,.012,sheetLength),material);activeSheet.castShadow=true;scene.add(activeSheet);printElapsed=0
+}
+function updatePhysicalPrint(dt){
+ if(!printBusy||!activeJob)return;if(!activeSheet)spawnPrintSheet();printElapsed+=dt;
+ const t=Math.min(1,printElapsed/3.4),path=[{t:0,p:[0,1.45,-1.15]},{t:.22,p:[0,1.32,-.72]},{t:.48,p:[0,1.24,-.12]},{t:.72,p:[0,1.20,.55]},{t:1,p:[0,.33,1.42]}];
+ let a=path[0],b=path[path.length-1];for(let i=0;i<path.length-1;i++)if(t>=path[i].t&&t<=path[i+1].t){a=path[i];b=path[i+1];break}
+ const q=(t-a.t)/(b.t-a.t),v=new THREE.Vector3(a.p[0]+(b.p[0]-a.p[0])*q,a.p[1]+(b.p[1]-a.p[1])*q,a.p[2]+(b.p[2]-a.p[2])*q);
+ activeSheet.position.copy(printer.localToWorld(v));
+ if(t>=1){
+  printedPages++;paperSheets=Math.max(0,paperSheets-1);paperLoaded=paperSheets>0;
+  document.querySelector('#paper-count').textContent=paperSheets+' sheets • '+(paperLoaded?loadedPaperSize:'No paper');
+  activeSheet.position.y+=Math.min(printedPages,12)*.012;
+  activeSheet.rotation.y=0;activeSheet=null;
+  updateQueueProgress();renderJobStatus();
+  if(printedPages>=printPageTotal){printBusy=false;activeJob.state='done';printerStatus.textContent='PRINT COMPLETE';document.querySelector('#job-validation').textContent='Print complete · '+printedPages+' printed page(s) are on the output tray. Walk to the printer to inspect the document.';renderJobStatus()}
+ }
+}
 document.querySelector('#job-send').disabled=false;
 const clock=new THREE.Clock();function animate(){requestAnimationFrame(animate);const dt=Math.min(clock.getDelta(),.04);updatePhysicalPrint(dt);trayPivot.rotation.x=THREE.MathUtils.damp(trayPivot.rotation.x,trayTarget,9,dt);outputTray.rotation.x=THREE.MathUtils.damp(outputTray.rotation.x,outputTarget,9,dt);if(!panelOpen&&!computerOpen){const dir=new THREE.Vector3(-Math.sin(yaw),0,-Math.cos(yaw)),right=new THREE.Vector3(-dir.z,0,dir.x),delta=dir.multiplyScalar(forward*dt*3).add(right.multiplyScalar(side*dt*3)),nx=camera.position.x+delta.x,nz=camera.position.z+delta.z;if(!blocked(nx,camera.position.z))camera.position.x=nx;if(!blocked(camera.position.x,nz))camera.position.z=nz;camera.position.y=1.65}near=camera.position.distanceTo(new THREE.Vector3(-.85,1.7,-2.3))<2.7&&!panelOpen&&!computerOpen;nearComputer=camera.position.distanceTo(new THREE.Vector3(-4,1.65,-1.05))<2.5&&!panelOpen&&!computerOpen;hint.textContent=nearComputer?'Computer nearby — tap USE COMPUTER':'Printer nearby — tap INTERACT';hint.style.display=(near||nearComputer)?'block':'none';document.querySelector('#act').textContent=nearComputer?'USE PC':'INTERACT';renderer.render(scene,camera)}animate();
 addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);renderer.setPixelRatio(Math.min(devicePixelRatio,1.5))});
