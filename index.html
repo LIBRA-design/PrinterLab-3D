@@ -196,7 +196,7 @@ const renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:'high-per
 scene.add(new THREE.HemisphereLight(0xe7f2ff,0x61564b,2));const sun=new THREE.DirectionalLight(0xffe6c2,2.2);sun.position.set(-5,9,5);sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);sun.shadow.camera.left=-12;sun.shadow.camera.right=12;sun.shadow.camera.top=12;sun.shadow.camera.bottom=-12;sun.shadow.bias=-0.0003;scene.add(sun);
 const M=(c,r=.8)=>new THREE.MeshStandardMaterial({color:c,roughness:r});
 function B(w,h,d,x,y,z,m){const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);o.position.set(x,y,z);o.castShadow=true;o.receiveShadow=true;scene.add(o);return o}
-B(30,.2,30,0,-.12,0,M(0x777d82));B(30,6,.2,0,3,-7,M(0xd8d7d0));B(.2,6,30,-8,3,0,M(0xd8d7d0));B(.2,6,30,8,3,0,M(0xd8d7d0));
+B(16,.2,14,0,-.12,0,M(0x777d82));B(16,6,.2,0,3,-7,M(0xd8d7d0));B(.2,6,14,-8,3,0,M(0xd8d7d0));B(.2,6,14,8,3,0,M(0xd8d7d0));
 for(let x=-5;x<=5;x+=5){const l=new THREE.PointLight(0xffedcf,35,10);l.position.set(x,4.5,-1);scene.add(l)}
 // Computer workstation: proportioned desk, monitor, keyboard, mouse and PC
 const wood=M(0x604735,.72),woodDark=M(0x493328,.82),metal=M(0x343b42,.62),screen=M(0x182a36,.28),keyMat=M(0x20262c,.62);
@@ -412,6 +412,23 @@ B(.16,.12,.16,-2.55,1.38,-2.1,M(0x343b40));
 // Storage shelves and boxes along the side wall
 B(.35,3.2,.5,-7.35,1.6,-3.8,M(0x76583f));
 for(let y=.55;y<3.3;y+=.9){B(1.2,.08,.65,-6.65,y,-3.8,M(0x795f49));for(let i=0;i<3;i++)B(.3,.48,.48,-7.05+i*.4,y+.28,-3.8,M([0xb8b1a2,0x667b88,0x9a8061][i]))}
+// Rear printing supply zone: compact paper rack, boxed stock, sample print display and recycling bin
+const supplyWood=M(0x604735,.78),paperPack=M(0xf0eee7,.95),paperEdge=M(0xc8c5bc,.95),inkAccent=M(0x315e75,.65);
+B(1.85,.10,.52,5.85,.62,-5.65,supplyWood);
+for(const x of [5.05,6.65])B(.10,1.18,.48,x,.05,-5.65,supplyWood);
+for(const y of [.48,.98,1.48]){B(1.72,.075,.48,5.85,y,-5.65,supplyWood);for(let p=0;p<3;p++){const pack=B(.42,.12,.32,5.25+p*.58,y+.10,-5.65,paperPack);pack.userData={interactionType:'hardware',label:'A4 PAPER REAM · PRINTING SUPPLIES'};B(.44,.018,.33,5.25+p*.58,y+.035,-5.65,paperEdge)}}
+B(.62,.78,.62,7.05,.40,-4.85,M(0x66747b));B(.66,.08,.66,7.05,.82,-4.85,M(0x34414a));
+B(.50,.045,.42,7.05,.87,-4.85,M(0xe8e5dc));
+const sampleFrame=M(0x343d45),samplePaper=M(0xf5f2e9,.95);
+B(.92,1.18,.08,6.95,2.25,-6.78,sampleFrame);
+B(.78,1.04,.025,6.95,2.25,-6.72,samplePaper);
+const sampleCanvas=document.createElement('canvas');sampleCanvas.width=512;sampleCanvas.height=680;const sc=sampleCanvas.getContext('2d');
+sc.fillStyle='#f5f2e9';sc.fillRect(0,0,512,680);sc.fillStyle='#253846';sc.font='bold 38px Arial';sc.fillText('PRINT QUALITY',34,68);
+sc.fillStyle='#b48732';sc.fillRect(34,90,440,7);sc.fillStyle='#315e75';sc.fillRect(34,130,190,170);sc.fillStyle='#d5a84a';sc.fillRect(245,130,225,170);
+sc.fillStyle='#29343c';for(let i=0;i<5;i++)sc.fillRect(34,350+i*38,430-i*28,8);
+sc.fillStyle='#68747c';sc.font='24px Arial';sc.fillText('COLOR • TEXT • ALIGNMENT',34,610);
+const sampleTex=new THREE.CanvasTexture(sampleCanvas);sampleTex.colorSpace=THREE.SRGBColorSpace;
+const sampleDisplay=new THREE.Mesh(new THREE.PlaneGeometry(.72,.94),new THREE.MeshBasicMaterial({map:sampleTex}));sampleDisplay.position.set(6.95,2.25,-6.70);scene.add(sampleDisplay);
 // Improved adjustable office chair with backrest, armrests, gas lift and five-star base
 const chair=M(0x252d34),chairEdge=M(0x3b454d);
 B(.78,.17,.76,-4,.66,.18,chair);B(.72,.10,.68,-4,.77,.18,chairEdge);
