@@ -12,9 +12,107 @@
 #panel{display:none;position:fixed;left:50%;top:8px;bottom:8px;transform:translateX(-50%);width:min(88vw,340px);overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;touch-action:pan-y;scrollbar-width:thin;scrollbar-color:#d6a84a #26323d;padding:10px;border:1px solid #d6a84a;border-radius:12px;background:#17212b;box-shadow:0 15px 50px #000b;pointer-events:auto;z-index:20}
 #panel h2{margin:0;font-size:16px}#panel-scroll{display:contents}#panel p{font-size:12px;line-height:1.4;color:#c4ced7;margin:4px 0 8px}#panel button{display:block;width:100%;min-height:42px;padding:10px;margin:7px 0 0;border:0;border-radius:8px;background:#d6a84a;color:#151515;font-size:13px;font-weight:700;touch-action:pan-y}#panel .secondary{background:#35414d;color:white}#panel button:disabled{opacity:.42;filter:grayscale(1)}#panel #close{position:sticky;bottom:0;z-index:2;margin-top:10px;min-height:46px;border:2px solid #17212b;box-shadow:0 -6px 12px #17212b}
 @media(pointer:coarse){#stick,#look,#act{display:block}#help{bottom:150px;max-width:42%}}
+
+/* Training console */
+#panel{width:min(94vw,430px);padding:0;display:none;overflow:hidden;display:none;background:#111820;border-color:#9a783c}
+.panel-head{display:flex;align-items:center;justify-content:space-between;padding:13px 14px 10px;background:#171f28;border-bottom:1px solid #ffffff18}
+.eyebrow,.section-heading>span{font-size:9px;letter-spacing:.15em;color:#d6a84a;font-weight:800}
+.panel-head h2{font-size:17px!important;margin-top:3px!important;letter-spacing:.01em}
+#panel .icon-close{width:38px;height:38px;min-height:38px;margin:0;border:1px solid #ffffff25;border-radius:9px;background:#26313b;color:#fff;font-size:23px;padding:0}
+.status-strip{display:flex;align-items:center;gap:7px;padding:8px 14px;background:#0d141a;font-size:10px;letter-spacing:.08em;color:#d5e0e6}
+.status-dot{width:7px;height:7px;border-radius:50%;background:#70bd83;box-shadow:0 0 8px #70bd8377}.status-note{margin-left:auto;color:#84919a;font-size:8px}
+.panel-tabs{display:flex;gap:5px;padding:8px 10px;background:#151e27;overflow-x:auto;scrollbar-width:none}.panel-tabs::-webkit-scrollbar{display:none}
+#panel .tab{flex:0 0 auto;width:auto;min-height:34px;margin:0;padding:7px 11px;border:1px solid #ffffff20;background:#222e39;color:#b9c4cd;font-size:10px;border-radius:7px}
+#panel .tab.active{background:#d6a84a;color:#171717;border-color:#d6a84a}
+#panel-scroll{display:block;height:calc(100% - 137px);overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;touch-action:pan-y;padding:13px 13px 18px}
+.tab-page{display:none}.tab-page.active{display:block}
+.section-heading{margin:2px 0 11px}.section-heading h3{font-size:15px;margin:4px 0;color:#f2f0e9}.section-heading p{font-size:11px;color:#9eabb5;margin:3px 0 0}
+.document-grid{display:grid;grid-template-columns:1fr 1fr;gap:7px}
+#panel .doc-card{position:relative;display:flex;flex-direction:column;align-items:flex-start;gap:3px;min-height:78px;margin:0;padding:9px;background:#1b2731;border:1px solid #35424d;border-radius:9px;color:#f4f1e9;text-align:left}
+#panel .doc-card.selected{border-color:#d6a84a;background:#2a2a25;box-shadow:inset 0 0 0 1px #d6a84a44}
+.doc-icon{display:grid;place-items:center;width:28px;height:25px;border-radius:5px;background:#3b4a56;color:#e8c77d;font-size:9px;font-weight:900;letter-spacing:.05em}
+#panel .doc-card b{font-size:11px}#panel .doc-card small{font-size:9px;color:#9eabb5}
+.preview-wrap{margin:12px 0 16px;padding:9px;background:#0c1218;border:1px solid #303b44;border-radius:9px}
+.preview-label{display:flex;justify-content:space-between;color:#c9a75f;font-size:8px;font-weight:800;letter-spacing:.1em;margin-bottom:8px}
+.paper-preview{position:relative;width:100%;max-width:190px;aspect-ratio:210/297;margin:auto;background:#f4f0e6;color:#20252a;padding:15px 13px;box-shadow:0 3px 12px #0008;overflow:hidden}
+.paper-preview.landscape{aspect-ratio:297/210;max-width:240px}
+.preview-top{font-size:6px;letter-spacing:.12em;color:#6a737a;border-bottom:1px solid #c8c5bb;padding-bottom:5px}
+#preview-title{font-size:14px;font-weight:800;margin:12px 0 8px}
+.preview-lines{display:grid;gap:5px}.preview-lines i{display:block;height:3px;background:#c7c9c7;border-radius:2px}.preview-lines i:nth-child(3){width:78%}.preview-lines i:nth-child(5){width:60%}
+.preview-art{display:none;margin-top:10px;height:48px;background:linear-gradient(135deg,#526e7c,#d6a84a 50%,#9b5862);border-radius:2px}
+.preview-foot{position:absolute;bottom:8px;left:13px;font-size:5px;letter-spacing:.08em;color:#858b8c}
+.settings-grid{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.settings-grid label{display:flex;flex-direction:column;gap:5px;font-size:10px;color:#aebac3}
+.settings-grid select,.settings-grid input{width:100%;height:38px;padding:0 9px;border:1px solid #3b4852;border-radius:7px;background:#1b2731;color:#f5f3ec;font-size:12px;min-width:0}
+.settings-grid select:disabled{opacity:.75}
+.job-check{margin:14px 0 10px;padding:10px;border:1px solid #34414b;border-radius:9px;background:#151f28}
+.job-check>b{font-size:10px;letter-spacing:.12em;color:#d6a84a}
+.job-check p{font-size:10px;color:#c4ced7;margin:6px 0}
+.job-check ul{list-style:none;padding:0;margin:7px 0 0;display:grid;grid-template-columns:1fr 1fr;gap:5px}
+.job-check li{font-size:9px;color:#aab5bd}.job-check li:before{content:'○';color:#e0a45a;margin-right:5px}.job-check li.pass:before{content:'✓';color:#79c58b}
+#panel .primary-action{background:#d6a84a;color:#171717;min-height:46px;font-size:12px;letter-spacing:.02em}
+#panel .fine-print{font-size:9px;color:#84919a;line-height:1.45;margin:9px 1px}
+.hardware-card,.notice-card{padding:11px;margin:8px 0;background:#1a2630;border:1px solid #34414b;border-radius:9px}
+.hardware-card b{font-size:12px;color:#f2f0e9}.hardware-card p,.notice-card{font-size:10px;line-height:1.45;color:#aebac3}
+#panel .control-action{min-height:39px;margin-top:7px;background:#34424d;color:#f1d38d;border:1px solid #52616c;font-size:11px}
+.coming-soon{font-size:8px;letter-spacing:.1em;color:#d6a84a;font-weight:800}
+@media(max-height:650px){#panel-scroll{height:calc(100% - 128px)}.panel-head{padding:8px 12px}.panel-tabs{padding:6px 8px}.section-heading{margin-bottom:8px}}
 </style></head><body>
 <div id="hud"><div class="brand">PRINTERLAB 3D<small>OFFICE / COMPUTER SHOP • PROTOTYPE 0.1</small></div><div id="hint">Printer nearby — tap INTERACT</div><div id="help">MOVE: joystick<br>LOOK: drag right side<br>DESKTOP: WASD + mouse • E</div><div id="stick"><div id="nub"></div></div><div id="look"></div><button id="act">INTERACT</button></div>
-<div id="panel"><h2>Epson EcoTank L3210</h2><div id="panel-scroll"><p id="msg">Inspect the printer. This prototype demonstrates physical interaction; guided print jobs and fault diagnosis are planned next.</p><button id="tray">Open rear paper feeder</button><button id="paper">Load A4 paper</button><button id="output">Extend output tray</button><button id="ink">Inspect ink tanks</button><button id="lid">Open / close scanner lid</button></div><button class="secondary" id="close">Return to shop</button></div>
+<div id="panel">
+ <header class="panel-head"><div><small class="eyebrow">PRINTERLAB 3D • TRAINING CONSOLE</small><h2>Epson EcoTank L3210</h2></div><button id="close" class="icon-close" aria-label="Close printer console">×</button></header>
+ <div class="status-strip"><span class="status-dot"></span><span id="printer-status">SIMULATOR READY</span><span class="status-note">LOCAL TRAINING</span></div>
+ <nav class="panel-tabs" aria-label="Printer sections">
+  <button class="tab active" data-tab="print">Print</button><button class="tab" data-tab="physical">Paper & Trays</button><button class="tab" data-tab="scan">Scan / Copy</button><button class="tab" data-tab="care">Ink & Care</button><button class="tab" data-tab="learn">Training</button>
+ </nav>
+ <div id="panel-scroll">
+  <section class="tab-page active" data-page="print">
+   <div class="section-heading"><span>01 / DOCUMENT</span><h3>Choose what to print</h3><p>Select a sample file to preview your print job.</p></div>
+   <div class="document-grid">
+    <button class="doc-card selected" data-doc="text"><span class="doc-icon">TXT</span><b>Text document</b><small>One-page notes</small></button>
+    <button class="doc-card" data-doc="report"><span class="doc-icon">DOC</span><b>Office report</b><small>Headings & paragraphs</small></button>
+    <button class="doc-card" data-doc="photo"><span class="doc-icon photo-icon">IMG</span><b>Photograph</b><small>Color image sample</small></button>
+    <button class="doc-card" data-doc="id"><span class="doc-icon">ID</span><b>ID photo layout</b><small>Multiple photo copies</small></button>
+   </div>
+   <div class="preview-wrap"><div class="preview-label">LIVE PRINT PREVIEW <span id="preview-meta">A4 • PORTRAIT</span></div><div id="print-preview" class="paper-preview"><div class="preview-top">PRINTERLAB • SAMPLE DOCUMENT</div><div id="preview-title">Office Notes</div><div class="preview-lines"><i></i><i></i><i></i><i></i><i></i></div><div id="preview-art" class="preview-art"></div><div class="preview-foot">TRAINING SAMPLE • NOT A REAL FILE</div></div></div>
+   <div class="section-heading"><span>02 / SETTINGS</span><h3>Print settings</h3></div>
+   <div class="settings-grid">
+    <label>Paper size<select id="setting-size"><option>A4</option><option>A5</option><option>Letter</option><option>Legal</option><option>Photo</option></select></label>
+    <label>Color mode<select id="setting-color"><option value="color">Color</option><option value="bw">Black & White</option></select></label>
+    <label>Copies <input id="setting-copies" type="number" min="1" max="20" value="1" inputmode="numeric"></label>
+    <label>Quality<select id="setting-quality"><option>Draft</option><option selected>Standard</option><option>High</option></select></label>
+    <label>Orientation<select id="setting-orientation"><option>Portrait</option><option>Landscape</option></select></label>
+    <label>Paper source<select disabled><option>Rear feeder</option></select></label>
+   </div>
+   <div class="job-check"><b>PRINT READINESS</b><p id="job-message">Select a document and check the printer's physical setup before starting.</p><ul id="job-checklist"><li data-check="paper">Paper loaded</li><li data-check="size">Paper size matches</li><li data-check="feeder">Rear feeder ready</li><li data-check="output">Output tray extended</li><li data-check="error">No active printer error</li></ul></div>
+   <button id="print-start" class="primary-action">Check printer & prepare job</button>
+   <p class="fine-print">This stage configures and validates jobs. The animated physical print sequence is the next development stage; this button will not falsely claim a page was printed.</p>
+  </section>
+  <section class="tab-page" data-page="physical">
+   <div class="section-heading"><span>PRINTER HARDWARE</span><h3>Paper & trays</h3><p>Use these controls while looking at the 3D printer.</p></div>
+   <div class="hardware-card"><b>Rear paper feeder</b><p id="feeder-summary">Feeder folded • No paper loaded</p><button id="tray" class="control-action">Open rear paper feeder</button><button id="paper" class="control-action">Load A4 paper</button></div>
+   <div class="hardware-card"><b>Front output tray</b><p id="output-summary">Output tray folded</p><button id="output" class="control-action">Extend output tray</button></div>
+   <div class="hardware-card"><b>Current paper supply</b><p id="paper-count">0 sheets • A4</p></div>
+  </section>
+  <section class="tab-page" data-page="scan">
+   <div class="section-heading"><span>SCANNER WORKFLOW</span><h3>Scan / Copy</h3><p>Use the existing scanner lid and glass. Guided scanning will be added in a later stage.</p></div>
+   <div class="hardware-card"><b>Scanner lid</b><p id="scanner-summary">Lid closed</p><button id="lid" class="control-action">Open / close scanner lid</button></div>
+   <div class="notice-card">Next stage: place an original on the glass, align it, close the lid, scan, preview, and make physical copies.</div>
+  </section>
+  <section class="tab-page" data-page="care">
+   <div class="section-heading"><span>MAINTENANCE</span><h3>Ink & printer care</h3></div>
+   <div class="hardware-card"><b>Ink tank identification</b><p>Black • Yellow • Magenta • Cyan</p><button id="ink" class="control-action">Inspect ink tanks</button></div>
+   <div id="ink-info" class="notice-card">Training-only simulated ink information. No real ink level is measured.</div>
+   <div class="notice-card">Maintenance exercises and fault repair guides will be added in the maintenance stage.</div>
+  </section>
+  <section class="tab-page" data-page="learn">
+   <div class="section-heading"><span>LEARNING CENTER</span><h3>Lessons & practical tests</h3><p>Your training progress is saved locally on this device.</p></div>
+   <div class="hardware-card"><b>Printer basics</b><p>Learn the L3210 parts and controls.</p><span class="coming-soon">COMING IN A LATER STAGE</span></div>
+   <div class="hardware-card"><b>Loading paper • Printing • Scanning • Maintenance</b><p>Guided lessons and practical challenges.</p><span class="coming-soon">COMING IN A LATER STAGE</span></div>
+   <p class="fine-print">Your print settings are saved locally in this browser.</p>
+  </section>
+ </div>
+</div>
 <script type="module">
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
 const scene=new THREE.Scene();scene.background=new THREE.Color(0x9aa8b5);scene.fog=new THREE.Fog(0x9aa8b5,13,34);
@@ -91,14 +189,30 @@ for(const x of [-.28,.28])for(const z of [-.25,.25])B(.07,.42,.07,-4+x,.22,.15+z
 let yaw=0,pitch=0,forward=0,side=0,near=false,openedTray=false,openedLid=false,panelOpen=false,paperLoaded=false,outputExtended=false,trayTarget=-1.25,outputTarget=-Math.PI/2,lidTarget=0;const hint=document.querySelector('#hint'),panel=document.querySelector('#panel'),msg=document.querySelector('#msg');
 function orient(){camera.rotation.order='YXZ';camera.rotation.y=yaw;camera.rotation.x=pitch}
 function blocked(x,z){if(x< -7.4||x>7.4||z< -6.4||z>6.4)return true;return x>1.1&&x<3.7&&z> -3.6&&z< -1.05}
-function interact(){if(near&&!panelOpen){panelOpen=true;panel.style.display='block';panel.scrollTop=0;hint.style.display='none'}}
+function interact(){if(near&&!panelOpen){panelOpen=true;panel.style.display='block';document.querySelector('#panel-scroll').scrollTop=0;hint.style.display='none';updateReadiness()}}
 document.querySelector('#act').onclick=interact;document.querySelector('#close').onclick=()=>{panelOpen=false;panel.style.display='none'};
 const panelScroll=document.querySelector('#panel-scroll');panelScroll.addEventListener('wheel',e=>e.stopPropagation(),{passive:true});panelScroll.addEventListener('touchmove',e=>e.stopPropagation(),{passive:true});
-document.querySelector('#tray').onclick=()=>{openedTray=!openedTray;trayTarget=openedTray?0:-Math.PI/2;document.querySelector('#tray').textContent=openedTray?'Close rear paper feeder':'Open rear paper feeder';msg.textContent=openedTray?'REAR PAPER FEEDER OPEN — You can now load A4 paper against the side guides.':'REAR PAPER FEEDER CLOSED — The paper support is folded back.'};
-document.querySelector('#paper').onclick=()=>{if(!openedTray){openedTray=true;trayTarget=0;document.querySelector('#tray').textContent='Close rear paper feeder'}paperLoaded=!paperLoaded;feederPaper.visible=paperLoaded;document.querySelector('#paper').textContent=paperLoaded?'Remove A4 paper':'Load A4 paper';msg.textContent=paperLoaded?'A4 PAPER LOADED — A white sheet is now visible in the rear feeder. The next lesson will cover aligning the side guides.':'A4 PAPER REMOVED — The rear feeder is empty.'};
-document.querySelector('#output').onclick=()=>{outputExtended=!outputExtended;outputTarget=outputExtended?0:-Math.PI/2;document.querySelector('#output').textContent=outputExtended?'Retract output tray':'Extend output tray';msg.textContent=outputExtended?'OUTPUT TRAY EXTENDED — Printed pages will collect here.':'OUTPUT TRAY RETRACTED — The front paper support is folded in.'};
+
+const printerStatus=document.querySelector('#printer-status');
+const savedSettings=(()=>{try{return JSON.parse(localStorage.getItem('printerlab-settings')||'{}')}catch{return {}}})();
+const settingIds=['setting-size','setting-color','setting-copies','setting-quality','setting-orientation'];
+for(const id of settingIds){const el=document.getElementById(id);if(savedSettings[id]!=null)el.value=savedSettings[id];el.addEventListener('change',saveSettings)}
+function saveSettings(){const data={};for(const id of settingIds)data[id]=document.getElementById(id).value;try{localStorage.setItem('printerlab-settings',JSON.stringify(data))}catch{};updatePreview()}
+let selectedDoc='text';
+const docData={text:{title:'Office Notes',top:'PRINTERLAB • SAMPLE DOCUMENT'},report:{title:'Monthly Office Report',top:'OFFICE OPERATIONS • REPORT'},photo:{title:'Photo Print',top:'PHOTO SAMPLE • COLOR'},id:{title:'ID Photo Layout',top:'IDENTIFICATION • SAMPLE'}};
+document.querySelectorAll('.doc-card').forEach(card=>card.addEventListener('click',()=>{selectedDoc=card.dataset.doc;document.querySelectorAll('.doc-card').forEach(c=>c.classList.toggle('selected',c===card));updatePreview();saveSettings()}));
+function updatePreview(){const size=document.querySelector('#setting-size').value,orientation=document.querySelector('#setting-orientation').value,color=document.querySelector('#setting-color').value;document.querySelector('#preview-title').textContent=docData[selectedDoc].title;document.querySelector('.preview-top').textContent=docData[selectedDoc].top;document.querySelector('#preview-meta').textContent=size+' • '+orientation.toUpperCase()+' • '+(color==='bw'?'B&W':'COLOR');const preview=document.querySelector('#print-preview');preview.classList.toggle('landscape',orientation==='Landscape');document.querySelector('#preview-art').style.display=(selectedDoc==='photo'||selectedDoc==='id')?'block':'none';document.querySelector('#preview-title').textContent=docData[selectedDoc].title+(selectedDoc==='id'?' • 4-UP':'');}
+for(const id of settingIds)document.getElementById(id).addEventListener('input',()=>{if(id==='setting-copies'){const el=document.getElementById(id);if(el.value!=='')el.value=Math.max(1,Math.min(20,Number(el.value)||1))}updatePreview()});
+document.querySelectorAll('.tab').forEach(tab=>tab.addEventListener('click',()=>{document.querySelectorAll('.tab').forEach(t=>t.classList.toggle('active',t===tab));document.querySelectorAll('.tab-page').forEach(page=>page.classList.toggle('active',page.dataset.page===tab.dataset.tab));document.querySelector('#panel-scroll').scrollTop=0}));
+function updateReadiness(){const checks={paper:paperLoaded,size:document.querySelector('#setting-size').value==='A4',feeder:openedTray&&paperLoaded,output:outputExtended,error:true};for(const [key,ok] of Object.entries(checks))document.querySelector('[data-check="'+key+'"]').classList.toggle('pass',ok);document.querySelector('#paper-count').textContent=(paperLoaded?'1 sheet':'0 sheets')+' • A4';document.querySelector('#feeder-summary').textContent=(openedTray?'Feeder open':'Feeder folded')+' • '+(paperLoaded?'A4 loaded':'No paper loaded');document.querySelector('#output-summary').textContent=outputExtended?'Output tray extended':'Output tray folded';document.querySelector('#scanner-summary').textContent=openedLid?'Lid open':'Lid closed';}
+document.querySelector('#print-start').onclick=()=>{updateReadiness();const size=document.querySelector('#setting-size').value;const problems=[];if(!paperLoaded)problems.push('Load paper in the rear feeder.');if(size!=='A4')problems.push('The current paper supply is A4. Select A4 or load matching paper in the paper-management stage.');if(!openedTray)problems.push('Open the rear feeder support and confirm the paper is correctly seated.');if(!outputExtended)problems.push('Extend the front output tray.');if(problems.length){printerStatus.textContent='SETUP REQUIRED';document.querySelector('#job-message').textContent=problems.join(' ');return}printerStatus.textContent='JOB CONFIGURATION READY';document.querySelector('#job-message').textContent='Setup checks passed for '+docData[selectedDoc].title+'. '+document.querySelector('#setting-copies').value+' copy/copies requested. The physical print animation will be connected in the next stage; no page has been printed yet.';};
+function updateReadinessFromControls(){updateReadiness();printerStatus.textContent='SIMULATOR READY'}
+updatePreview();updateReadiness();
+document.querySelector('#tray').onclick=()=>{openedTray=!openedTray;trayTarget=openedTray?0:-Math.PI/2;document.querySelector('#tray').textContent=openedTray?'Close rear paper feeder':'Open rear paper feeder';msg.textContent=openedTray?'REAR PAPER FEEDER OPEN — You can now load A4 paper against the side guides.':'REAR PAPER FEEDER CLOSED — The paper support is folded back.';updateReadinessFromControls()};
+document.querySelector('#paper').onclick=()=>{if(!openedTray){openedTray=true;trayTarget=0;document.querySelector('#tray').textContent='Close rear paper feeder'}paperLoaded=!paperLoaded;feederPaper.visible=paperLoaded;document.querySelector('#paper').textContent=paperLoaded?'Remove A4 paper':'Load A4 paper';msg.textContent=paperLoaded?'A4 PAPER LOADED — A white sheet is now visible in the rear feeder. The next lesson will cover aligning the side guides.':'A4 PAPER REMOVED — The rear feeder is empty.';updateReadinessFromControls()};
+document.querySelector('#output').onclick=()=>{outputExtended=!outputExtended;outputTarget=outputExtended?0:-Math.PI/2;document.querySelector('#output').textContent=outputExtended?'Retract output tray':'Extend output tray';msg.textContent=outputExtended?'OUTPUT TRAY EXTENDED — Printed pages will collect here.':'OUTPUT TRAY RETRACTED — The front paper support is folded in.';updateReadinessFromControls()};
 document.querySelector('#ink').onclick=()=>{msg.textContent='INK TANK INSPECTION — From left to right, the windows represent Black, Yellow, Magenta and Cyan. This is a visual training mock-up; the displayed levels are not measured ink readings.'};
-document.querySelector('#lid').onclick=()=>{openedLid=!openedLid;lidPivot.rotation.x=openedLid?-.95:0;msg.textContent=openedLid?'Scanner lid open. Place the original face down on the glass.':'Scanner lid closed.'};
+document.querySelector('#lid').onclick=()=>{openedLid=!openedLid;lidPivot.rotation.x=openedLid?-.95:0;msg.textContent=openedLid?'Scanner lid open. Place the original face down on the glass.':'Scanner lid closed.';updateReadinessFromControls()};
 addEventListener('keydown',e=>{const k=e.key.toLowerCase();if(k==='w')forward=1;if(k==='s')forward=-1;if(k==='a')side=-1;if(k==='d')side=1;if(k==='e')interact()});addEventListener('keyup',e=>{const k=e.key.toLowerCase();if(k==='w'||k==='s')forward=0;if(k==='a'||k==='d')side=0});
 let dragging=false,lx=0,ly=0;renderer.domElement.addEventListener('pointerdown',e=>{if(e.pointerType==='mouse'){dragging=true;lx=e.clientX;ly=e.clientY}});addEventListener('pointerup',()=>dragging=false);addEventListener('pointermove',e=>{if(dragging){yaw-=(e.clientX-lx)*.004;pitch=Math.max(-1.2,Math.min(1.2,pitch-(e.clientY-ly)*.004));lx=e.clientX;ly=e.clientY;orient()}});
 const stick=document.querySelector('#stick'),nub=document.querySelector('#nub');let stickId=null;stick.onpointerdown=e=>{stickId=e.pointerId;stick.setPointerCapture(stickId);stickMove(e)};stick.onpointermove=e=>{if(e.pointerId===stickId)stickMove(e)};function stickMove(e){const r=stick.getBoundingClientRect(),dx=e.clientX-(r.left+r.width/2),dy=e.clientY-(r.top+r.height/2),len=Math.hypot(dx,dy),s=Math.min(1,48/(len||1)),x=dx*s,y=dy*s;nub.style.transform='translate('+x+'px,'+y+'px)';side=x/48;forward=-y/48}function reset(){stickId=null;forward=side=0;nub.style.transform='translate(0,0)'}stick.onpointerup=reset;stick.onpointercancel=reset;
