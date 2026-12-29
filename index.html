@@ -302,8 +302,8 @@ const outputLip=new THREE.Mesh(new THREE.BoxGeometry(1.12,.055,.045),dark);outpu
 P(.49,.59,.045,.76,.49,.974,dark);
 P(.43,.49,.018,.76,.48,1.004,M(0x34383a));
 const inkTankTargets=[];const inkTankMeta=[{id:'BK',name:'BLACK',purpose:'Black ink is used for text and monochrome document details.'},{id:'Y',name:'YELLOW',purpose:'Yellow ink contributes to color images and mixed-color output.'},{id:'M',name:'MAGENTA',purpose:'Magenta ink contributes to red, pink, and other mixed-color output.'},{id:'C',name:'CYAN',purpose:'Cyan ink contributes to blue, green, and other mixed-color output.'}];
-const inkTankCaps=[];
-for(let i=0;i<4;i++){const x=.61+i*.1;const tankWindow=P(.075,.31,.025,x,.43,1.019,tankColors[i]);tankWindow.userData={inkTank:inkTankMeta[i].id,label:inkTankMeta[i].name+' INK TANK WINDOW'};inkTankTargets.push(tankWindow);P(.075,.035,.028,x,.61,1.02,M(0x090b0c));const cap=P(.065,.035,.018,x,.78,1.012,M(0x090b0c));inkTankCaps.push(cap)}
+const inkTankCaps=[],inkTankLiquids=[];
+for(let i=0;i<4;i++){const x=.61+i*.1;const tankWindow=P(.075,.31,.025,x,.43,1.019,new THREE.MeshStandardMaterial({color:0xb5c0c5,transparent:true,opacity:.22,roughness:.2,metalness:.05}));tankWindow.userData={inkTank:inkTankMeta[i].id,label:inkTankMeta[i].name+' INK TANK WINDOW'};inkTankTargets.push(tankWindow);const liquid=P(.052,.27,.009,x,.43,1.038,tankColors[i]);inkTankLiquids.push(liquid);P(.075,.035,.028,x,.61,1.02,M(0x090b0c));const cap=P(.065,.035,.018,x,.78,1.012,M(0x090b0c));inkTankCaps.push(cap)}
 
 // Top control row.
 let printerPowerButton=null;for(let i=0;i<4;i++){const b=new THREE.Mesh(new THREE.CylinderGeometry(.045,.045,.025,18),M(i===0?0x39463c:0x555b60));b.position.set(-.78+i*.16,1.09,.66);printer.add(b)}
@@ -431,7 +431,7 @@ const inkLevels=(()=>{try{const saved=JSON.parse(localStorage.getItem('printerla
 let selectedInkTank='BK';
 function saveInkLevels(){try{localStorage.setItem('printerlab-ink-levels',JSON.stringify(inkLevels))}catch{document.querySelector('#ink-detail-level').textContent='Storage unavailable. Levels will reset when this page reloads.'}}
 function selectInkTank(id){if(!inkTankInfo[id])return;selectedInkTank=id;document.querySelectorAll('.ink-tank-card').forEach(card=>card.classList.toggle('selected',card.dataset.ink===id));const info=inkTankInfo[id],level=inkLevels[id];document.querySelector('#ink-detail-title').textContent=info.name+' INK TANK · '+id;document.querySelector('#ink-detail-copy').textContent=info.purpose;document.querySelector('#ink-detail-level').textContent='Simulated level: '+level+'% · '+(level<=20?'Training warning: inspect and refill before continued use.':'Above the training low-level warning threshold.');document.querySelector('#ink-info').dataset.selected=id;const bottle=document.querySelector('#refill-bottle-color');if(bottle&&bottle.value!==id){bottle.value=id;resetRefillTraining()}}
-function renderInkLevels(){for(const id of Object.keys(inkTankInfo)){const level=inkLevels[id],status=level<=10?'VERY LOW':level<=20?'LOW':'NORMAL',card=document.querySelector('[data-ink="'+id+'"]');document.querySelector('#ink-level-'+id).textContent=level+'%';document.querySelector('#ink-meter-'+id).style.width=level+'%';document.querySelector('#ink-status-'+id).textContent='SIMULATED · '+status;card.classList.toggle('low',level<=20&&level>10);card.classList.toggle('critical',level<=10)}selectInkTank(selectedInkTank)}
+function renderInkLevels(){for(const [index,id] of Object.keys(inkTankInfo).entries()){const level=inkLevels[id],status=level<=10?'VERY LOW':level<=20?'LOW':'NORMAL',card=document.querySelector('[data-ink="'+id+'"]'),liquid=inkTankLiquids[index];document.querySelector('#ink-level-'+id).textContent=level+'%';document.querySelector('#ink-meter-'+id).style.width=level+'%';document.querySelector('#ink-status-'+id).textContent='SIMULATED · '+status;card.classList.toggle('low',level<=20&&level>10);card.classList.toggle('critical',level<=10);liquid.scale.y=Math.max(.001,level/100);liquid.position.y=.43-.135+(level/100)*.135}selectInkTank(selectedInkTank)}
 document.querySelectorAll('.ink-tank-card').forEach(card=>card.addEventListener('click',()=>selectInkTank(card.dataset.ink)));
 let refillStage=0;
 const refillSteps=[
@@ -447,13 +447,14 @@ const refillSteps=[
 const refillActions=['Confirm matching bottle','Confirm safe handling','Upper line checked','Open tank cap','Insert bottle upright','Simulate fill to upper line','Remove and recap bottle','Close tank cap and cover','Finish training'];
 function renderRefillTraining(){
  const label=document.querySelector('#refill-step-label'),status=document.querySelector('#refill-step-status'),copy=document.querySelector('#refill-step-copy'),action=document.querySelector('#refill-action'),fill=document.querySelector('#refill-level-fill');
- label.textContent=refillStage<8?'STEP '+(refillStage+1)+' OF 8':'REFILL COMPLETE';
- status.textContent=refillStage===8?'COMPLETE':refillStage===5?'FILL SIMULATION': 'IN PROGRESS';
- copy.textContent=refillStage===8?'The '+inkTankInfo[selectedInkTank].name+' tank is now at 100% simulated level. No real printer or ink was changed.':refillSteps[refillStage];
- action.textContent=refillActions[refillStage];
- action.disabled=refillStage===1&&!document.querySelector('#refill-safety-check').checked;
- fill.style.width=(refillStage>=5?100:Math.round(refillStage/8*100))+'%';
- document.querySelector('#refill-feedback').textContent=refillStage===8?'SIMULATION COMPLETE · '+selectedInkTank+' set to 100% in local training data.':'Selected tank: '+selectedInkTank+' · Bottle must match this color.';
+ const alreadyFull=inkLevels[selectedInkTank]>=100;
+ label.textContent=alreadyFull?'TANK ALREADY FULL':refillStage<8?'STEP '+(refillStage+1)+' OF 8':'REFILL COMPLETE';
+ status.textContent=alreadyFull?'NO REFILL NEEDED':refillStage===8?'COMPLETE':refillStage===5?'FILL SIMULATION':'IN PROGRESS';
+ copy.textContent=alreadyFull?'The '+inkTankInfo[selectedInkTank].name+' tank is already at 100%. Refilling is disabled until its simulated level is below full.':refillStage===8?'The '+inkTankInfo[selectedInkTank].name+' tank is now at 100% simulated level. No real printer or ink was changed.':refillSteps[refillStage];
+ action.textContent=alreadyFull?'Tank is full':refillActions[refillStage];
+ action.disabled=alreadyFull||(refillStage===1&&!document.querySelector('#refill-safety-check').checked);
+ fill.style.width=(alreadyFull||refillStage>=5?100:Math.round(refillStage/8*100))+'%';
+ document.querySelector('#refill-feedback').textContent=alreadyFull?'NO ACTION REQUIRED · '+selectedInkTank+' is at 100%.':'Selected tank: '+selectedInkTank+' · Bottle must match this color.';
 }
 function resetRefillTraining(){refillStage=0;inkTankCaps.forEach(cap=>cap.rotation.x=0);document.querySelector('#refill-safety-check').checked=false;renderRefillTraining()}
 document.querySelector('#refill-bottle-color').addEventListener('change',e=>{if(e.target.value!==selectedInkTank){document.querySelector('#refill-feedback').textContent='BOTTLE MISMATCH · Select the '+inkTankInfo[selectedInkTank].name+' bottle for this tank.'}else{document.querySelector('#refill-feedback').textContent='Bottle color matches the selected tank.'}});
@@ -464,7 +465,7 @@ document.querySelector('#refill-action').addEventListener('click',()=>{
  else if(refillStage===3){inkTankCaps[['BK','Y','M','C'].indexOf(selectedInkTank)].rotation.x=-1.15;refillStage=4}
  else if(refillStage===5){inkLevels[selectedInkTank]=100;saveInkLevels();renderInkLevels();refillStage=6}
  else if(refillStage===7){inkTankCaps[['BK','Y','M','C'].indexOf(selectedInkTank)].rotation.x=0;refillStage=8}
- else if(refillStage===8){resetRefillTraining();return}
+ else if(refillStage===8){msg.textContent='INK REFILL TRAINING COMPLETE · '+selectedInkTank+' simulated level is 100%.';closePrinterPanel();resetRefillTraining();return}
  else refillStage++;
  renderRefillTraining();
 });
