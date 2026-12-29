@@ -383,9 +383,9 @@ B(16,.12,14,0,-.25,0,M(0x858b8d,.88));
 for(let x=-7;x<=7;x+=1.5){const line=B(.014,.006,14,x,-.014,0,M(0x62696c));line.castShadow=false}
 for(let z=-6;z<=6;z+=1.5){const line=B(16,.006,.014,0,-.014,z,M(0x62696c));line.castShadow=false}
 B(16,.18,14,0,6.1,0,M(0xe8e5dc));
-B(2.85,1.78,.12,-4.35,4.05,-6.86,M(0x344653));
-B(2.58,1.48,.035,-4.35,4.05,-6.77,M(0xb9c8c9,.42));
-B(.07,1.55,.12,-4.35,4.05,-6.68,M(0xe7e5df));B(2.65,.07,.12,-4.35,4.05,-6.68,M(0xe7e5df));
+B(2.85,1.78,.12,-4.35,4.05,-6.86,M(0xe4e1d8));
+B(2.58,1.48,.035,-4.35,4.05,-6.77,M(0xe4e1d8,.9));
+B(.07,1.55,.12,-4.35,4.05,-6.68,M(0xd4d0c7));B(2.65,.07,.12,-4.35,4.05,-6.68,M(0xd4d0c7));
 B(15,.18,.08,0,.12,-6.86,M(0x8b8b82));B(.08,.18,13,-7.86,.12,0,M(0x8b8b82));B(.08,.18,13,7.86,.12,0,M(0x8b8b82));
 B(.12,2.6,.18,-6.5,3,-6.72,M(0x9b7654));B(1.2,2.6,.12,5.9,1.3,-6.82,M(0x79583e));
 // Training instruction whiteboard beside the window, visible from the printer approach
@@ -417,23 +417,44 @@ const rearSignCanvas=document.createElement('canvas');rearSignCanvas.width=768;r
 rg.fillStyle='#26323a';rg.fillRect(0,0,768,180);rg.fillStyle='#d4af37';rg.fillRect(28,28,712,7);rg.fillStyle='#f4f1e8';rg.font='bold 54px Arial';rg.fillText('PRINTING SUPPLIES',38,112);
 const rearSignTex=new THREE.CanvasTexture(rearSignCanvas);rearSignTex.colorSpace=THREE.SRGBColorSpace;
 const rearSign=new THREE.Mesh(new THREE.PlaneGeometry(1.95,.46),new THREE.MeshBasicMaterial({map:rearSignTex}));rearSign.position.set(5.85,2.35,-6.68);scene.add(rearSign);
-// Rear printing supply zone: compact paper rack, boxed stock, sample print display and recycling bin
-const supplyWood=M(0x604735,.78),paperPack=M(0xf0eee7,.95),paperEdge=M(0xc8c5bc,.95),inkAccent=M(0x315e75,.65);
-B(1.85,.10,.52,5.85,.62,-5.65,supplyWood);
-for(const x of [5.05,6.65])B(.10,1.18,.48,x,.05,-5.65,supplyWood);
-for(const y of [.48,.98,1.48]){B(1.72,.075,.48,5.85,y,-5.65,supplyWood);for(let p=0;p<3;p++){const pack=B(.42,.12,.32,5.25+p*.58,y+.10,-5.65,paperPack);pack.userData={interactionType:'hardware',label:'A4 PAPER REAM · PRINTING SUPPLIES'};B(.44,.018,.33,5.25+p*.58,y+.035,-5.65,paperEdge)}}
-B(.62,.78,.62,7.05,.40,-4.85,M(0x66747b));B(.66,.08,.66,7.05,.82,-4.85,M(0x34414a));
-B(.50,.045,.42,7.05,.87,-4.85,M(0xe8e5dc));
+// Rear printing supply zone: organized paper cabinet, individual reams, printer samples and recycling
+const supplyWood=M(0x604735,.78),supplyTrim=M(0x332a24,.7),paperPack=M(0xf4f1e8,.92),paperEdge=M(0xd0ccc2,.92),paperBand=M(0x315e75,.85),binMat=M(0x66747b,.75);
+// Low enclosed paper cabinet, placed against the back-right wall with doors and handles
+B(2.05,1.22,.62,5.65,.73,-5.85,supplyWood);
+B(2.10,.08,.68,5.65,1.38,-5.85,supplyTrim);
+B(.035,1.02,.035,5.65,.73,-5.515,supplyTrim);
+for(const x of [5.18,6.12]){B(.035,.16,.035,x,.74,-5.49,M(0xc4a36a));B(.035,.16,.035,x,.74,-5.47,M(0xc4a36a));}
+// Separate neatly stacked A4 reams on cabinet top, each with paper edges and a blue product band
+for(let i=0;i<3;i++){
+ const x=5.05+i*.60;
+ B(.52,.18,.40,x,1.50,-5.83,paperPack);
+ B(.53,.025,.41,x,1.405,-5.83,paperEdge);
+ B(.53,.035,.41,x,1.58,-5.83,paperEdge);
+ B(.54,.045,.42,x,1.50,-5.83,paperBand);
+}
+const reamLabelCanvas=document.createElement('canvas');reamLabelCanvas.width=512;reamLabelCanvas.height=256;const rl=reamLabelCanvas.getContext('2d');
+rl.fillStyle='#315e75';rl.fillRect(0,0,512,256);rl.fillStyle='#fff';rl.font='bold 54px Arial';rl.fillText('A4 PAPER',28,105);rl.font='bold 34px Arial';rl.fillText('80 g/m²  •  500 SHEETS',28,165);
+const reamTex=new THREE.CanvasTexture(reamLabelCanvas);reamTex.colorSpace=THREE.SRGBColorSpace;
+const reamFace=new THREE.Mesh(new THREE.PlaneGeometry(.48,.22),new THREE.MeshBasicMaterial({map:reamTex}));
+reamFace.position.set(5.65,1.50,-5.612);scene.add(reamFace);
+// Compact paper recycling bin beside the cabinet, not in front of the display
+B(.48,.58,.48,7.05,.38,-5.72,binMat);B(.52,.07,.52,7.05,.70,-5.72,supplyTrim);
+B(.36,.025,.34,7.05,.745,-5.72,M(0x252d34));
+const binLabelCanvas=document.createElement('canvas');binLabelCanvas.width=256;binLabelCanvas.height=128;const bl=binLabelCanvas.getContext('2d');
+bl.fillStyle='#26323a';bl.fillRect(0,0,256,128);bl.fillStyle='#fff';bl.font='bold 30px Arial';bl.fillText('PAPER',18,48);bl.fillText('RECYCLE',18,88);
+const binTex=new THREE.CanvasTexture(binLabelCanvas);binTex.colorSpace=THREE.SRGBColorSpace;
+const binLabel=new THREE.Mesh(new THREE.PlaneGeometry(.34,.17),new THREE.MeshBasicMaterial({map:binTex}));binLabel.position.set(7.05,.40,-5.465);scene.add(binLabel);
+// Print-quality sample mounted separately on the rear wall, with space around it
 const sampleFrame=M(0x343d45),samplePaper=M(0xf5f2e9,.95);
-B(.92,1.18,.08,6.55,2.35,-6.48,sampleFrame);
-B(.78,1.04,.025,6.55,2.35,-6.43,samplePaper);
+B(1.02,1.30,.07,3.85,2.65,-6.48,sampleFrame);
+B(.88,1.16,.025,3.85,2.65,-6.435,samplePaper);
 const sampleCanvas=document.createElement('canvas');sampleCanvas.width=512;sampleCanvas.height=680;const sc=sampleCanvas.getContext('2d');
 sc.fillStyle='#f5f2e9';sc.fillRect(0,0,512,680);sc.fillStyle='#253846';sc.font='bold 38px Arial';sc.fillText('PRINT QUALITY',34,68);
 sc.fillStyle='#b48732';sc.fillRect(34,90,440,7);sc.fillStyle='#315e75';sc.fillRect(34,130,190,170);sc.fillStyle='#d5a84a';sc.fillRect(245,130,225,170);
 sc.fillStyle='#29343c';for(let i=0;i<5;i++)sc.fillRect(34,350+i*38,430-i*28,8);
 sc.fillStyle='#68747c';sc.font='24px Arial';sc.fillText('COLOR • TEXT • ALIGNMENT',34,610);
 const sampleTex=new THREE.CanvasTexture(sampleCanvas);sampleTex.colorSpace=THREE.SRGBColorSpace;
-const sampleDisplay=new THREE.Mesh(new THREE.PlaneGeometry(.72,.94),new THREE.MeshBasicMaterial({map:sampleTex}));sampleDisplay.position.set(6.55,2.35,-6.405);scene.add(sampleDisplay);
+const sampleDisplay=new THREE.Mesh(new THREE.PlaneGeometry(.82,1.09),new THREE.MeshBasicMaterial({map:sampleTex}));sampleDisplay.position.set(3.85,2.65,-6.405);scene.add(sampleDisplay);
 // Improved adjustable office chair with backrest, armrests, gas lift and five-star base
 const chair=M(0x252d34),chairEdge=M(0x3b454d);
 B(.78,.17,.76,-4,.66,.18,chair);B(.72,.10,.68,-4,.77,.18,chairEdge);
