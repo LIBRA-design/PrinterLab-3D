@@ -397,7 +397,7 @@ const calCanvas=document.createElement('canvas');calCanvas.width=360;calCanvas.h
 const calendar=new THREE.Mesh(new THREE.PlaneGeometry(.62,.82),new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(calCanvas)}));calendar.position.set(5.10,2.05,6.43);scene.add(calendar);
 for(let i=0;i<4;i++){const folder=B(.22,.30,.34,4.35+i*.27,1.30,6.25,[M(0x6d7c82),M(0x9a7650),M(0x536d78),M(0x9b665a)][i]);folder.rotation.z=(i-1.5)*.07}
 
-const wood=M(0x604735,.72),woodDark=M(0x493328,.82),metal=M(0x343b42,.62),screen=M(0x182a36,.28),keyMat=M(0x20262c,.62);
+const wood=furnitureMaterial(0x604735,'wood',.72),woodDark=furnitureMaterial(0x493328,'wood',.82),metal=M(0x343b42,.62),screen=M(0x182a36,.28),keyMat=M(0x20262c,.62);
 const woodCanvas=document.createElement('canvas');woodCanvas.width=512;woodCanvas.height=256;const wg=woodCanvas.getContext('2d');wg.fillStyle='#805d43';wg.fillRect(0,0,512,256);for(let i=0;i<110;i++){wg.strokeStyle=i%4?'rgba(45,25,14,.10)':'rgba(224,178,126,.13)';wg.lineWidth=i%5===0?2:1;wg.beginPath();const y=(i*37)%256;wg.moveTo(0,y);wg.bezierCurveTo(140,y-8,310,y+9,512,y-3);wg.stroke()}const woodMap=new THREE.CanvasTexture(woodCanvas);woodMap.wrapS=woodMap.wrapT=THREE.RepeatWrapping;woodMap.repeat.set(2,1);woodMap.colorSpace=THREE.SRGBColorSpace;const deskFinish=new THREE.MeshStandardMaterial({map:woodMap,roughness:.76});
 B(4,.14,1.55,-4,1.05,-2,wood);
 const deskTop=B(3.88,.045,1.43,-4,1.145,-2,deskFinish);deskTop.receiveShadow=true;
