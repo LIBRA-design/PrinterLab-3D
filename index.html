@@ -211,14 +211,26 @@ for(const x of [-5.65,-4.05]){
  B(.16,.035,.025,x,1.88,6.25,spawnMetal);
  for(let k=0;k<4;k++)B(.48,.018,.018,x,1.34+k*.20,6.245,M(0x303840));
 }
-// Low wooden drawer unit on the right, with distinct drawers and handles
-B(2.05,1.05,.62,5.10,.55,6.48,spawnWood);
-B(2.10,.07,.66,5.10,1.10,6.48,spawnDark);
+// Right-side spawn cabinet: finished timber credenza with framed drawer fronts and hardware.
+const credenzaWood=M(0x805b3e,.72),credenzaEdge=M(0x49352a,.82),credenzaBrass=M(0xb49a62,.48);
+B(2.05,1.05,.62,5.10,.55,6.48,credenzaWood);
+B(2.10,.07,.66,5.10,1.10,6.48,credenzaEdge);
+B(2.12,.055,.68,5.10,.045,6.48,credenzaEdge);
 for(let y of [.30,.62,.94]){
- B(1.90,.27,.035,5.10,y,6.145,M(0x98704c));
- B(.24,.035,.025,5.10,y,6.105,spawnMetal);
+ B(1.90,.27,.045,5.10,y,6.145,credenzaWood);
+ B(1.82,.018,.018,5.10,y-.12,6.116,credenzaEdge);
+ B(.24,.035,.025,5.10,y,6.105,credenzaBrass);
+ B(.07,.025,.025,4.55,y,6.105,credenzaBrass);
+ B(.07,.025,.025,5.65,y,6.105,credenzaBrass);
 }
-B(2.15,.045,.70,5.10,1.13,6.48,spawnDark);
+for(const x of [4.22,5.98])for(const z of [6.24,6.72])B(.07,.10,.07,x,.08,z,credenzaEdge);
+B(.72,.12,.40,4.48,1.20,6.42,credenzaEdge);
+for(let i=0;i<3;i++){B(.018,.30,.34,4.18+i*.22,1.38,6.42,spawnMetal);B(.18,.035,.28,4.18+i*.22,1.23,6.42,[M(0x647d86),M(0x9a7650),M(0x6b777b)][i])}
+B(.38,.055,.28,5.42,1.19,6.42,shopBox);
+for(let i=0;i<3;i++)B(.30,.012,.20,5.42,1.225+i*.015,6.42,shopPaper);
+const lampStem=new THREE.Mesh(new THREE.CylinderGeometry(.018,.025,.34,8),credenzaBrass);lampStem.position.set(5.82,1.35,6.42);scene.add(lampStem);
+const lampShade=new THREE.Mesh(new THREE.ConeGeometry(.16,.13,12),M(0x34434a,.6));lampShade.position.set(5.82,1.56,6.42);lampShade.rotation.x=Math.PI;scene.add(lampShade);
+const lampLight=new THREE.PointLight(0xffd99a,5,2.2);lampLight.position.set(5.82,1.48,6.32);scene.add(lampLight);
 // Framed wall poster: paper handling and print workflow
 function makeWallPoster(x,y,w,heading,sub,accent,kind){
  B(w+.18,1.58,.10,x,y,6.57,spawnDark);
@@ -580,15 +592,15 @@ const binTex=new THREE.CanvasTexture(binLabelCanvas);binTex.colorSpace=THREE.SRG
 const binLabel=new THREE.Mesh(new THREE.PlaneGeometry(.34,.17),new THREE.MeshBasicMaterial({map:binTex}));binLabel.position.set(7.05,.40,-5.465);scene.add(binLabel);
 // Print-quality sample mounted separately on the rear wall, with space around it
 const sampleFrame=M(0x343d45),samplePaper=M(0xf5f2e9,.95);
-B(1.02,1.30,.07,3.85,2.65,-6.48,sampleFrame);
-B(.88,1.16,.025,3.85,2.65,-6.435,samplePaper);
+B(1.02,1.30,.07,3.85,2.65,-6.80,sampleFrame);
+B(.88,1.16,.025,3.85,2.65,-6.755,samplePaper);
 const sampleCanvas=document.createElement('canvas');sampleCanvas.width=512;sampleCanvas.height=680;const sc=sampleCanvas.getContext('2d');
 sc.fillStyle='#f5f2e9';sc.fillRect(0,0,512,680);sc.fillStyle='#253846';sc.font='bold 38px Arial';sc.fillText('PRINT QUALITY',34,68);
 sc.fillStyle='#b48732';sc.fillRect(34,90,440,7);sc.fillStyle='#315e75';sc.fillRect(34,130,190,170);sc.fillStyle='#d5a84a';sc.fillRect(245,130,225,170);
 sc.fillStyle='#29343c';for(let i=0;i<5;i++)sc.fillRect(34,350+i*38,430-i*28,8);
 sc.fillStyle='#68747c';sc.font='24px Arial';sc.fillText('COLOR • TEXT • ALIGNMENT',34,610);
 const sampleTex=new THREE.CanvasTexture(sampleCanvas);sampleTex.colorSpace=THREE.SRGBColorSpace;
-const sampleDisplay=new THREE.Mesh(new THREE.PlaneGeometry(.82,1.09),new THREE.MeshBasicMaterial({map:sampleTex}));sampleDisplay.position.set(3.85,2.65,-6.405);scene.add(sampleDisplay);
+const sampleDisplay=new THREE.Mesh(new THREE.PlaneGeometry(.82,1.09),new THREE.MeshBasicMaterial({map:sampleTex}));sampleDisplay.position.set(3.85,2.65,-6.725);scene.add(sampleDisplay);
 // Improved adjustable office chair with backrest, armrests, gas lift and five-star base
 const chair=M(0x252d34),chairEdge=M(0x3b454d);
 B(.78,.17,.76,-4,.66,.18,chair);B(.72,.10,.68,-4,.77,.18,chairEdge);
