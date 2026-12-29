@@ -36,7 +36,9 @@ const lidPivot=new THREE.Group();lidPivot.position.set(0,1.82,-.55);printer.add(
 P(.48,.34,.08,.82,1.25,.79,dark);P(.39,.25,.025,.82,1.26,.735,M(0x234d60,.25));
 // Pull-out lower-front paper cassette. The front fascia, handle and paper stack
 // are deliberately visible from the player's approach angle.
-const trayPivot=new THREE.Group();trayPivot.position.set(0,.34,0);printer.add(trayPivot);\n// Dark recessed opening and short guide rails make the cassette movement readable.\nP(1.68,.34,.035,0,.34,.79,dark);\nfor(const x of [-.79,.79])P(.045,.07,.48,x,.34,.49,M(0x68747a));
+const trayPivot=new THREE.Group();trayPivot.position.set(0,.34,0);printer.add(trayPivot);
+// Dark recessed opening and short guide rails make the cassette movement readable.
+P(1.68,.34,.035,0,.34,.79,dark);\nfor(const x of [-.79,.79])P(.045,.07,.48,x,.34,.49,M(0x68747a));
 const trayMesh=new THREE.Mesh(new THREE.BoxGeometry(1.58,.12,.78),plastic);trayMesh.position.set(0,0,.38);trayPivot.add(trayMesh);
 const trayFront=new THREE.Mesh(new THREE.BoxGeometry(1.62,.27,.09),white);trayFront.position.set(0,-.015,.82);trayPivot.add(trayFront);
 const trayHandle=new THREE.Mesh(new THREE.BoxGeometry(.48,.045,.035),dark);trayHandle.position.set(0,.015,.875);trayPivot.add(trayHandle);
