@@ -157,8 +157,7 @@
     <p>Practice the L3210 refill sequence. This is a simulation; it does not dispense real ink.</p>
     <label for="refill-bottle-color">Ink bottle label</label>
     <select id="refill-bottle-color" class="paper-load-select">
-     <option value="BK">BLACK · BK</option><option value="Y">YELLOW · Y</option><option value="M">MAGENTA · M</option><option value="C">CYAN · C</option>
-    </select>
+     <option value="BK">BLACK · BK</option><option value="Y">YELLOW · Y</option><option value="M">MAGENTA · M</option><option value="C">CYAN · C</option>    </select>
     <label class="refill-safety"><input id="refill-safety-check" type="checkbox"> I will keep the bottle upright, avoid shaking or squeezing it, and keep ink away from children.</label>
     <div class="refill-progress"><span id="refill-step-label">STEP 1 OF 8</span><span id="refill-step-status">READY</span></div>
     <p id="refill-step-copy" aria-live="polite">Match the bottle label to the selected tank before opening anything.</p>
@@ -273,6 +272,72 @@ B(.018,.22,.018,0,4.70,6.49,spawnDark);B(.16,.018,.018,.07,4.60,6.49,spawnDark);
 
 for(let x=-5;x<=5;x+=5){const l=new THREE.PointLight(0xffedcf,35,10);l.position.set(x,4.5,-1);scene.add(l)}
 // Computer workstation: proportioned desk, monitor, keyboard, mouse and PC
+
+// --- Printer shop fit-out: customer counter, paper stock and service supplies ---
+const shopCounterWood=M(0x806044,.78),shopTrim=M(0x3b4145,.58),shopPaper=M(0xf4f1e8,.94),shopBlue=M(0x456575,.8),shopBox=M(0xb39b78,.92);
+// Customer service counter on the open right-hand side; central circulation stays clear.
+B(3.15,.82,.88,4.45,.43,-2.55,shopCounterWood);
+B(3.22,.075,.94,4.45,.875,-2.55,shopTrim);
+B(3.05,.045,.82,4.45,.925,-2.55,M(0x987453,.72));
+B(3.0,.055,.045,4.45,.48,-2.095,M(0x4b3528,.8));
+// Two-tier incoming/completed document trays.
+for(let i=0;i<2;i++){
+ const tx=3.65+i*.92;
+ B(.72,.045,.48,tx,.97,-2.48,shopTrim);
+ B(.72,.025,.46,tx,1.06,-2.48,shopMetal);
+ for(const z of [-2.70,-2.26])B(.025,.10,.025,tx,1.10,z,shopMetal);
+ for(let k=0;k<4;k++)B(.58,.008,.39,tx,1.075+k*.012,-2.48,shopPaper);
+}
+function shopSupply(x,y,z,w,h,d,mat){return B(w,h,d,x,y,z,mat)}
+// Counter stationery: calculator, stapler, tape, scissors, ruler and pens.
+shopSupply(4.95,.99,-2.40,.25,.035,.19,shopTrim);
+for(let r=0;r<3;r++)for(let c=0;c<4;c++)shopSupply(4.85+c*.055,.012+.99,-2.47+r*.045,.035,.012,.025,shopMetal);
+shopSupply(5.45,.99,-2.72,.23,.055,.12,M(0x343b42,.55));
+shopSupply(5.45,1.03,-2.72,.16,.025,.07,M(0x9b9fa0,.5));
+const tapeRing=new THREE.Mesh(new THREE.TorusGeometry(.075,.018,8,20),M(0xb8b9b3,.55));tapeRing.position.set(3.0,1.02,-2.35);scene.add(tapeRing);
+for(let i=0;i<3;i++){const pen=shopSupply(3.25+i*.09,1.0,-2.72,.018,.018,.25,[M(0x254b68),M(0x9b3e42),M(0x30363b)][i]);pen.rotation.y=(i-1)*.10}
+shopSupply(3.08,1.0,-2.52,.34,.018,.035,M(0xc0b9a7,.5));
+// Customer forms and a few slightly offset printed sheets.
+for(let i=0;i<5;i++){const sheet=shopSupply(4.45+(i%2)*.025,.96+i*.009,-2.72+(i%3)*.018,.34,.006,.46,shopPaper);sheet.rotation.y=(i-2)*.018}
+const counterNotice=document.createElement('canvas');counterNotice.width=512;counterNotice.height=256;const cn=counterNotice.getContext('2d');cn.fillStyle='#f3efe4';cn.fillRect(0,0,512,256);cn.fillStyle='#31576b';cn.fillRect(0,0,512,58);cn.fillStyle='#fff';cn.font='bold 30px Arial';cn.fillText('DOCUMENT SERVICES',18,40);cn.fillStyle='#26323a';cn.font='bold 25px Arial';cn.fillText('PRINT  •  COPY  •  SCAN',20,112);cn.font='20px Arial';cn.fillText('Please prepare your files and originals.',20,158);cn.fillText('Ask at the counter for assistance.',20,194);
+const counterSign=new THREE.Mesh(new THREE.PlaneGeometry(1.08,.54),new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(counterNotice)}));counterSign.position.set(4.45,1.24,-2.10);scene.add(counterSign);
+// Paper-stock shelving along the right wall, away from the printer approach.
+const shelfMat=M(0x6d5542,.82),shelfMetal=M(0x626d73,.62);
+B(.62,2.45,3.35,7.55,1.225,-2.85,shelfMat);
+for(const y of [.22,.88,1.54,2.20]){B(.72,.055,3.48,7.48,y,-2.85,shelfMetal);B(.70,.035,3.40,7.48,y+.035,-2.85,shopCounterWood)}
+for(let level=0;level<3;level++){
+ const yy=.40+level*.66;
+ for(let stack=0;stack<3;stack++){
+  const zz=-4.05+stack*1.15;
+  B(.40,.17,.78,7.40,yy,zz,shopPaper);
+  for(let p=0;p<5;p++)B(.405,.006,.79,7.40,yy-.075+p*.032,zz,M(0xe8e5dc,.95));
+  B(.012,.13,.30,7.185,yy,zz,M(0x9a7650,.9));
+ }
+}
+// Labeled paper cartons and spare stock on the lowest shelf.
+for(let i=0;i<2;i++){B(.43,.40,.72,7.40,.52,-4.0+i*1.18,shopBox);B(.012,.22,.38,7.175,.53,-4.0+i*1.18,shopPaper)}
+// A modest customer waiting corner, positioned outside the central movement lane.
+const chairMat=M(0x46535a,.72),chairCushion=M(0x777d7d,.9);
+function shopChair(x,z,turn=0){
+ const g=new THREE.Group();g.position.set(x,0,z);g.rotation.y=turn;scene.add(g);
+ const part=(w,h,d,px,py,pz,mat)=>{const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat);o.position.set(px,py,pz);o.castShadow=true;o.receiveShadow=true;g.add(o)};
+ part(.62,.10,.58,0,.48,0,chairCushion);part(.62,.62,.10,0,.83,-.24,chairMat);
+ for(const dx of [-.25,.25])for(const dz of [-.22,.22])part(.045,.48,.045,dx,.24,dz,shopMetal);
+ part(.07,.055,.48,-.30,.70,0,chairMat);part(.07,.055,.48,.30,.70,0,chairMat);
+}
+shopChair(5.05,1.15,Math.PI);
+shopChair(6.15,1.15,Math.PI);
+B(1.05,.58,.58,5.60,.29,2.35,shopCounterWood);B(1.12,.06,.64,5.60,.60,2.35,shopTrim);
+for(let i=0;i<3;i++)B(.62,.006,.42,5.60,.64+i*.008,2.35,shopPaper);
+// Wall-mounted price/service board on the right wall, facing into the room.
+const priceCanvas=document.createElement('canvas');priceCanvas.width=640;priceCanvas.height=800;const pg=priceCanvas.getContext('2d');pg.fillStyle='#f1eee5';pg.fillRect(0,0,640,800);pg.fillStyle='#34586a';pg.fillRect(0,0,640,120);pg.fillStyle='#fff';pg.font='bold 52px Arial';pg.fillText('SHOP SERVICES',34,78);pg.fillStyle='#26323a';pg.font='bold 31px Arial';[['B&W PRINT','A4 DOCUMENT'],['COLOR PRINT','A4 DOCUMENT'],['PHOTOCOPY','PER PAGE'],['SCANNING','DIGITAL COPY']].forEach((a,i)=>{const y=210+i*130;pg.fillText(a[0],38,y);pg.font='22px Arial';pg.fillStyle='#66737a';pg.fillText(a[1],40,y+38);pg.fillStyle='#26323a';pg.font='bold 31px Arial';pg.fillText('ASK FOR RATE',390,y);pg.fillRect(38,y+58,560,2)});pg.font='20px Arial';pg.fillStyle='#6b7478';pg.fillText('Sample menu • confirm current shop pricing',38,750);
+const priceBoard=new THREE.Mesh(new THREE.PlaneGeometry(1.35,1.68),new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(priceCanvas),side:THREE.DoubleSide}));priceBoard.position.set(7.875,3.35,-.15);priceBoard.rotation.y=-Math.PI/2;scene.add(priceBoard);
+B(.08,1.82,.08,7.91,3.35,-.15,shopTrim); // board mounting rail
+// Wall calendar and filing folders on the spawn-side drawer unit.
+const calCanvas=document.createElement('canvas');calCanvas.width=360;calCanvas.height=480;const cg=calCanvas.getContext('2d');cg.fillStyle='#f4f1e8';cg.fillRect(0,0,360,480);cg.fillStyle='#526b78';cg.fillRect(0,0,360,90);cg.fillStyle='#fff';cg.font='bold 34px Arial';cg.fillText('WORK CALENDAR',18,58);cg.fillStyle='#303941';cg.font='24px Arial';cg.fillText('PRINT • CHECK • FILE',20,145);for(let r=0;r<5;r++)for(let c=0;c<7;c++){cg.strokeStyle='#9aa2a5';cg.strokeRect(22+c*44,190+r*45,38,38)}
+const calendar=new THREE.Mesh(new THREE.PlaneGeometry(.62,.82),new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(calCanvas)}));calendar.position.set(5.10,2.05,6.43);scene.add(calendar);
+for(let i=0;i<4;i++){const folder=B(.22,.30,.34,4.35+i*.27,1.30,6.25,[M(0x6d7c82),M(0x9a7650),M(0x536d78),M(0x9b665a)][i]);folder.rotation.z=(i-1.5)*.07}
+
 const wood=M(0x604735,.72),woodDark=M(0x493328,.82),metal=M(0x343b42,.62),screen=M(0x182a36,.28),keyMat=M(0x20262c,.62);
 const woodCanvas=document.createElement('canvas');woodCanvas.width=512;woodCanvas.height=256;const wg=woodCanvas.getContext('2d');wg.fillStyle='#805d43';wg.fillRect(0,0,512,256);for(let i=0;i<110;i++){wg.strokeStyle=i%4?'rgba(45,25,14,.10)':'rgba(224,178,126,.13)';wg.lineWidth=i%5===0?2:1;wg.beginPath();const y=(i*37)%256;wg.moveTo(0,y);wg.bezierCurveTo(140,y-8,310,y+9,512,y-3);wg.stroke()}const woodMap=new THREE.CanvasTexture(woodCanvas);woodMap.wrapS=woodMap.wrapT=THREE.RepeatWrapping;woodMap.repeat.set(2,1);woodMap.colorSpace=THREE.SRGBColorSpace;const deskFinish=new THREE.MeshStandardMaterial({map:woodMap,roughness:.76});
 B(4,.14,1.55,-4,1.05,-2,wood);
@@ -317,8 +382,7 @@ pcB(.54,.74,.018,0,.41,-.414,pcEdgeMat); // rear panel
 // Tinted side window and internal hardware, visible from the room-facing side
 pcB(.018,.70,.69,.301,.42,-.015,pcGlassMat);
 pcB(.025,.47,.36,.318,.43,-.04,M(0x252f37,.55)); // motherboard
-pcB(.035,.19,.17,.34,.49,.13,M(0x151b22)); // GPU
-pcB(.018,.38,.045,.342,.42,-.18,pcGlow); // RAM
+pcB(.035,.19,.17,.34,.49,.13,M(0x151b22)); // GPUpcB(.018,.38,.045,.342,.42,-.18,pcGlow); // RAM
 pcB(.018,.38,.045,.342,.42,-.11,pcGlow);
 pcB(.028,.17,.17,.345,.66,-.02,M(0x343d45)); // CPU cooler block
 const fanMat=M(0x0c1116,.6);
@@ -477,8 +541,7 @@ boardText.position.set(1.75,2.95,-6.635);scene.add(boardText);
 B(1.35,.045,.16,1.75,2.10,-6.62,M(0x89939a));
 for(let x=-5;x<=5;x+=5){const panel=B(1.4,.08,.65,x,5.98,-1,M(0xf4f0e5));panel.castShadow=false;const lamp=new THREE.PointLight(0xffedcf,24,9);lamp.position.set(x,5.65,-1);scene.add(lamp)}
 // L3210 front details and output lip
-P(1.32,.025,.025,0,.34,.98,dark);
-P(1.72,.018,.018,0,.89,.955,dark);
+P(1.32,.025,.025,0,.34,.98,dark);P(1.72,.018,.018,0,.89,.955,dark);
 // Office supplies kept clear of the workstation's keyboard and monitor area
 B(.18,.2,.18,-2.55,1.22,-2.1,M(0xc34d3d));
 B(.16,.12,.16,-2.55,1.38,-2.1,M(0x343b40));
@@ -637,8 +700,7 @@ function updatePrintMission(){if(!printMissionActive||printMissionStep>=6)return
 tEl('training-practice').onclick=startPrintMission;
 tEl('mission-exit').onclick=()=>{printMissionActive=false;tEl('training-mission').hidden=true;openPrinter();document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('active',x.dataset.tab==='learn'));document.querySelectorAll('.tab-page').forEach(x=>x.classList.toggle('active',x.dataset.page==='learn'));trainingHome()};
 tEl('mission-continue').onclick=()=>{printMissionActive=false;tEl('training-mission').hidden=true;openPrinter();tEl('training-quiz').hidden=false;tEl('training-complete').hidden=true;tEl('training-content-card').hidden=true;tEl('training-prev').hidden=true;tEl('training-next').hidden=true;openTrainingQuiz();};
-tEl('mission-continue').hidden=true;
-document.querySelectorAll('.pc-file').forEach(x=>x.addEventListener('click',()=>{if(printMissionActive&&computerOpen)trainingFileChosen=true}));
+tEl('mission-continue').hidden=true;document.querySelectorAll('.pc-file').forEach(x=>x.addEventListener('click',()=>{if(printMissionActive&&computerOpen)trainingFileChosen=true}));
 
 
 function updateReadiness(){const checks={paper:paperLoaded,size:paperLoaded&&document.querySelector('#setting-size').value===loadedPaperSize,feeder:openedTray&&paperLoaded,output:outputExtended,error:true};for(const [key,ok] of Object.entries(checks))document.querySelector('[data-check="'+key+'"]').classList.toggle('pass',ok);document.querySelector('#paper-count').textContent=paperSheets+' sheets • '+(paperLoaded?loadedPaperSize:'No paper');document.querySelector('#feeder-summary').textContent=(openedTray?'Feeder open':'Feeder folded')+' • '+(paperLoaded?loadedPaperSize+' loaded':'No paper loaded');document.querySelector('#output-summary').textContent=outputExtended?'Output tray extended':'Output tray folded';document.querySelector('#scanner-summary').textContent=openedLid?'Lid open':'Lid closed';}
@@ -797,8 +859,7 @@ function createPrintedPageTexture(job){
  ctx.strokeStyle='#d6dadd';ctx.lineWidth=2;
  for(let n=0;n<7;n++){const yy=lineStart+n*h*.045;if(yy>h-margin-h*.08)break;ctx.beginPath();ctx.moveTo(margin,yy);ctx.lineTo(right-(n%3)*w*.08,yy);ctx.stroke()}
  ctx.fillStyle='#77818a';ctx.font=Math.round(w*.014)+'px Arial';ctx.fillText('Printed with PrinterLab 3D Simulator',margin,h-margin*.55);
- ctx.fillText('Page '+(printedPages+1),right-w*.12,h-margin*.55);
- const texture=new THREE.CanvasTexture(canvas);texture.colorSpace=THREE.SRGBColorSpace;texture.anisotropy=renderer.capabilities.getMaxAnisotropy();return texture
+ ctx.fillText('Page '+(printedPages+1),right-w*.12,h-margin*.55); const texture=new THREE.CanvasTexture(canvas);texture.colorSpace=THREE.SRGBColorSpace;texture.anisotropy=renderer.capabilities.getMaxAnisotropy();return texture
 }
 function spawnPrintSheet(){
  const paperLengths={'A4':1.28,'Short (Letter · 8.5 × 11 in)':1.19,'Long (8.5 × 13 in)':1.41};
