@@ -1,0 +1,9 @@
+{
+  "appId": "com.libra.printerlab3d",
+  "appName": "PrinterLab 3D",
+  "webDir": "www",
+  "bundledWebRuntime": false,
+  "android": {
+    "backgroundColor": "#10151b"
+  }
+}
