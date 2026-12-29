@@ -303,17 +303,17 @@ P(1.72,.07,.16,0,.96,-.91,dark);
 for(const x of [-.78,.78]){P(.14,.09,.14,x,.07,.58,dark);P(.14,.09,.14,x,.07,-.58,dark)}
 // Printer connectivity: a USB data lead runs to the desktop tower (not the monitor).
 // The printer power lead joins the protected strip; the strip itself is fed from a wall outlet.
-cablePlug(-.85,1.092,-2.86,Math.PI);
-addDeskCable([[-.85,1.092,-2.86],[-.88,.72,-2.96],[-1.10,.12,-3.02],[-2.1,.085,-3.02],[-3.15,.085,-3.02],[-4.05,.12,-2.88],[-4.19,.56,-2.69]],.011);
+cablePlug(-.85,1.06,-2.86,Math.PI);
+addDeskCable([[-.85,1.06,-2.86],[-.88,.72,-2.96],[-1.10,.12,-3.02],[-2.1,.085,-3.02],[-3.15,.085,-3.02],[-4.05,.12,-2.88],[-4.19,.56,-2.69]],.011);
 const printerPowerPlug=new THREE.Mesh(new THREE.BoxGeometry(.075,.035,.045),rubberMat);printerPowerPlug.position.set(-4.19,.56,-2.60);scene.add(printerPowerPlug);
 // USB printer cable: separate from the power lead and routed behind the printer stand and desk.
-cablePlug(-.85,1.10,-2.86,Math.PI);
-addDeskCable([[-.85,1.10,-2.86],[-.92,.55,-3.08],[-1.35,.09,-3.18],[-2.65,.075,-3.18],[-4.35,.075,-3.18],[-5.12,.16,-3.05],[-5.22,.78,-2.76],[-5.20,1.49,-2.47]],.008,silverMat);
+cablePlug(-.70,1.10,-2.86,Math.PI);
+addDeskCable([[-.70,1.10,-2.86],[-.92,.55,-3.08],[-1.35,.09,-3.18],[-2.65,.075,-3.18],[-4.35,.075,-3.18],[-5.12,.16,-3.05],[-5.22,.78,-2.76],[-5.20,1.49,-2.47]],.008,silverMat);
 cablePlug(-5.20,1.49,-2.47,0);
 // Dedicated wall outlet for the workstation power strip.
 B(.34,.30,.055,-4.48,.52,-6.77,accessoryMat);
 B(.29,.25,.018,-4.48,.52,-6.735,pcEdgeMat);
-for(const ox of [-4.55,-4.41]){B(.018,.07,.012,ox,.52,-6.72,rubberMat);B(.018,.07,.012,ox,.52,-6.72,rubberMat)}
+for(const ox of [-4.55,-4.41])B(.018,.07,.012,ox,.52,-6.72,rubberMat)
 addDeskCable([[-4.19,.56,-2.69],[-4.19,.12,-2.92],[-4.19,.075,-4.2],[-4.25,.075,-5.7],[-4.48,.12,-6.35],[-4.48,.52,-6.70]],.013,cableMat);
 cablePlug(-4.48,.52,-6.70,0);
 // Detailed room architecture: tiled floor, ceiling, window, trim and wall lights
