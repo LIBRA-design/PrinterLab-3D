@@ -231,6 +231,16 @@ for(let i=0;i<3;i++)B(.30,.012,.20,5.42,1.225+i*.015,6.42,shopPaper);
 const lampStem=new THREE.Mesh(new THREE.CylinderGeometry(.018,.025,.34,8),credenzaBrass);lampStem.position.set(5.82,1.35,6.42);scene.add(lampStem);
 const lampShade=new THREE.Mesh(new THREE.ConeGeometry(.16,.13,12),M(0x34434a,.6));lampShade.position.set(5.82,1.56,6.42);lampShade.rotation.x=Math.PI;scene.add(lampShade);
 const lampLight=new THREE.PointLight(0xffd99a,5,2.2);lampLight.position.set(5.82,1.48,6.32);scene.add(lampLight);
+
+// Additional finish details: inset drawer panels, corner feet and organized desktop accessories.
+for(const y of [.30,.62,.94]){
+ B(1.72,.19,.012,5.10,y,6.115,M(0x997553,.82));
+ B(1.66,.012,.012,5.10,y-.09,6.102,credenzaEdge);
+}
+B(.52,.045,.36,4.72,1.205,6.40,credenzaEdge);
+for(let i=0;i<3;i++){B(.13,.22,.28,4.55+i*.15,1.32,6.40,[M(0x526c78),M(0x98724d),M(0x697b6b)][i]);B(.10,.025,.02,4.565+i*.15,1.42,6.245,credenzaBrass)}
+const credenzaPlantPot=new THREE.Mesh(new THREE.CylinderGeometry(.075,.06,.13,12),M(0x98704e));credenzaPlantPot.position.set(5.75,1.22,6.40);scene.add(credenzaPlantPot);
+for(let i=0;i<3;i++){const leaf=new THREE.Mesh(new THREE.SphereGeometry(.055,8,6),M(0x55745b));leaf.scale.set(.65,1.8,.65);leaf.position.set(5.75+(i-1)*.07,1.34,6.40);scene.add(leaf)}
 // Framed wall poster: paper handling and print workflow
 function makeWallPoster(x,y,w,heading,sub,accent,kind){
  B(w+.18,1.58,.10,x,y,6.57,spawnDark);
@@ -288,21 +298,21 @@ for(let x=-5;x<=5;x+=5){const l=new THREE.PointLight(0xffedcf,35,10);l.position.
 // --- Printer shop fit-out: customer counter, paper stock and service supplies ---
 const shopCounterWood=M(0x806044,.78),shopTrim=M(0x3b4145,.58),shopPaper=M(0xf4f1e8,.94),shopBlue=M(0x456575,.8),shopBox=M(0xb39b78,.92);
 // Customer service counter relocated deeper along the rear-right zone.
-B(3.15,.82,.88,4.45,.43,-5.25,shopCounterWood);
-B(3.22,.075,.94,4.45,.875,-5.25,shopTrim);
-B(3.05,.045,.82,4.45,.925,-5.25,M(0x987453,.72));
-B(3.0,.055,.045,4.45,.48,-4.795,M(0x4b3528,.8));
-for(let i=0;i<2;i++){const tx=3.65+i*.92;B(.72,.045,.48,tx,.97,-5.18,shopTrim);B(.72,.025,.46,tx,1.06,-5.18,spawnMetal);for(const z of [-5.40,-4.96])B(.025,.10,.025,tx,1.10,z,spawnMetal);for(let k=0;k<4;k++)B(.58,.008,.39,tx,1.075+k*.012,-5.18,shopPaper)}
+B(3.15,.82,.88,-5.90,.43,-4.50,shopCounterWood);
+B(3.22,.075,.94,-5.90,.875,-4.50,shopTrim);
+B(3.05,.045,.82,-5.90,.925,-4.50,M(0x987453,.72));
+B(3.0,.055,.045,-5.90,.48,-4.045,M(0x4b3528,.8));
+for(let i=0;i<2;i++){const tx=-6.70+i*.92;B(.72,.045,.48,tx,.97,-4.43,shopTrim);B(.72,.025,.46,tx,1.06,-4.43,spawnMetal);for(const z of [-4.65,-4.21])B(.025,.10,.025,tx,1.10,z,spawnMetal);for(let k=0;k<4;k++)B(.58,.008,.39,tx,1.075+k*.012,-4.43,shopPaper)}
 function shopSupply(x,y,z,w,h,d,mat){return B(w,h,d,x,y,z,mat)}
-shopSupply(4.95,.99,-5.10,.25,.035,.19,shopTrim);
-for(let r=0;r<3;r++)for(let col=0;col<4;col++)shopSupply(4.85+col*.055,1.002,-5.17+r*.045,.035,.012,.025,spawnMetal);
-shopSupply(5.45,.99,-5.42,.23,.055,.12,M(0x343b42,.55));shopSupply(5.45,1.03,-5.42,.16,.025,.07,M(0x9b9fa0,.5));
-const tapeRing=new THREE.Mesh(new THREE.TorusGeometry(.075,.018,8,20),M(0xb8b9b3,.55));tapeRing.position.set(3.0,1.02,-5.05);scene.add(tapeRing);
-for(let i=0;i<3;i++){const pen=shopSupply(3.25+i*.09,1.0,-5.42,.018,.018,.25,[M(0x254b68),M(0x9b3e42),M(0x30363b)][i]);pen.rotation.y=(i-1)*.10}
-shopSupply(3.08,1.0,-5.22,.34,.018,.035,M(0xc0b9a7,.5));
-for(let i=0;i<5;i++){const sheet=shopSupply(4.45+(i%2)*.025,.96+i*.009,-5.42+(i%3)*.018,.34,.006,.46,shopPaper);sheet.rotation.y=(i-2)*.018}
+shopSupply(-5.40,.99,-4.35,.25,.035,.19,shopTrim);
+for(let r=0;r<3;r++)for(let col=0;col<4;col++)shopSupply(-5.50+col*.055,1.002,-4.42+r*.045,.035,.012,.025,spawnMetal);
+shopSupply(-4.90,.99,-4.67,.23,.055,.12,M(0x343b42,.55));shopSupply(-4.90,1.03,-4.67,.16,.025,.07,M(0x9b9fa0,.5));
+const tapeRing=new THREE.Mesh(new THREE.TorusGeometry(.075,.018,8,20),M(0xb8b9b3,.55));tapeRing.position.set(-7.35,1.02,-4.30);scene.add(tapeRing);
+for(let i=0;i<3;i++){const pen=shopSupply(-7.10+i*.09,1.0,-4.67,.018,.018,.25,[M(0x254b68),M(0x9b3e42),M(0x30363b)][i]);pen.rotation.y=(i-1)*.10}
+shopSupply(-7.27,1.0,-4.47,.34,.018,.035,M(0xc0b9a7,.5));
+for(let i=0;i<5;i++){const sheet=shopSupply(4.45+(i%2)*.025,.96+i*.009,-4.67+(i%3)*.018,.34,.006,.46,shopPaper);sheet.rotation.y=(i-2)*.018}
 const counterNotice=document.createElement('canvas');counterNotice.width=512;counterNotice.height=256;const cn=counterNotice.getContext('2d');cn.fillStyle='#f3efe4';cn.fillRect(0,0,512,256);cn.fillStyle='#31576b';cn.fillRect(0,0,512,58);cn.fillStyle='#fff';cn.font='bold 30px Arial';cn.fillText('DOCUMENT SERVICES',18,40);cn.fillStyle='#26323a';cn.font='bold 25px Arial';cn.fillText('PRINT  •  COPY  •  SCAN',20,112);cn.font='20px Arial';cn.fillText('Please prepare your files and originals.',20,158);cn.fillText('Ask at the counter for assistance.',20,194);
-const counterSign=new THREE.Mesh(new THREE.PlaneGeometry(1.08,.54),new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(counterNotice)}));counterSign.position.set(4.45,1.24,-4.80);scene.add(counterSign);
+const counterSign=new THREE.Mesh(new THREE.PlaneGeometry(1.08,.54),new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(counterNotice)}));counterSign.position.set(-5.90,1.24,-4.05);counterSign.rotation.y=Math.PI;scene.add(counterSign);
 // Paper-stock shelving along the right wall, away from the printer approach.
 const shelfMat=M(0x6d5542,.82),shelfMetal=M(0x626d73,.62);
 B(.62,2.45,3.35,7.55,1.225,-2.85,shelfMat);
