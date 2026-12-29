@@ -197,19 +197,19 @@ for(const cx of [-5.12,-4.65,-4.18,-3.71])cableClip(cx,.99,-2.69);
 for(const gx of [-5.45,-3.55]){const ring=new THREE.Mesh(new THREE.TorusGeometry(.055,.009,8,24),silverMat);ring.rotation.x=Math.PI/2;ring.position.set(gx,1.222,-2.68);scene.add(ring);}
 // Monitor signal lead: connector seated in the rear monitor socket, drops into the left grommet and runs inside the tray to PC video input.
 cablePlug(-4.34,1.245,-2.49,Math.PI);
-addDeskCable([[-4.34,1.245,-2.49],[-4.34,1.18,-2.60],[-4.48,1.13,-2.68],[-4.48,1.00,-2.69],[-4.75,.99,-2.69],[-5.10,.99,-2.69],[-5.34,1.02,-2.61],[-5.39,1.12,-2.445]],.009);
+addDeskCable([[-4.34,1.245,-2.49],[-4.34,1.18,-2.60],[-4.48,1.13,-2.68],[-4.48,1.00,-2.69],[-4.75,.99,-2.69],[-5.10,.99,-2.69],[-5.34,1.28,-2.61],[-5.39,1.52,-2.445]],.009);
 // Monitor power cable: follows the back of the monitor, through the right grommet, then into the protected strip below.
 cablePlug(-3.67,1.245,-2.49,Math.PI);
-addDeskCable([[-3.67,1.245,-2.49],[-3.67,1.16,-2.62],[-3.55,1.12,-2.68],[-3.55,1.00,-2.69],[-3.55,.94,-2.69],[-3.55,.57,-2.69],[-4.15,.55,-2.69]],.010);
+addDeskCable([[-3.67,1.245,-2.49],[-3.67,1.16,-2.62],[-3.55,1.12,-2.68],[-3.55,1.00,-2.69],[-3.55,.94,-2.69],[-3.55,.55,-2.69],[-4.19,.55,-2.69]],.010);
 // PC power cable exits the lower rear panel and drops directly into the hidden cable tray.
 cablePlug(-5.42,1.36,-2.445,Math.PI);
-addDeskCable([[-5.42,1.36,-2.445],[-5.55,1.28,-2.56],[-5.62,1.08,-2.68],[-5.62,.98,-2.69],[-5.62,.56,-2.69],[-5.20,.55,-2.69]],.012);
+addDeskCable([[-5.42,1.36,-2.445],[-5.55,1.28,-2.56],[-5.62,1.08,-2.68],[-5.62,.98,-2.69],[-5.62,.55,-2.69],[-4.73,.55,-2.69]],.012);
 // Surge protector fixed under the rear edge, with grounded sockets and a visible master switch.
 deskBox(.78,.085,.15,-4.45,.55,-2.69,accessoryMat,'REAR-MOUNTED SURGE PROTECTOR');
 for(let i=0;i<4;i++){deskBox(.095,.014,.065,-4.73+i*.18,.60,-2.69,rubberMat,'POWER SOCKET');}
 deskBox(.055,.025,.022,-4.00,.56,-2.60,ledMat,'POWER STRIP MASTER SWITCH');
 // Cable ends terminate at the strip; small molded plugs make the connections readable from behind the desk.
-for(const px of [-4.98,-4.78,-4.58]){const plug=new THREE.Mesh(new THREE.BoxGeometry(.07,.035,.045),rubberMat);plug.position.set(px,.56,-2.60);scene.add(plug)}
+for(const px of [-4.73,-4.55,-4.37]){const plug=new THREE.Mesh(new THREE.BoxGeometry(.07,.035,.045),rubberMat);plug.position.set(px,.56,-2.60);scene.add(plug)}
 // Separate printer stand beside the computer desk
 B(1.35,.12,1.22,-.85,.78,-2.3,wood);
 for(const x of [-1.42,-.28])for(const z of [-2.82,-1.78])B(.085,.72,.085,x,.36,z,metal);
