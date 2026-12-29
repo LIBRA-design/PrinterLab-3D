@@ -117,6 +117,7 @@ for(const x of [-5.82,-2.18])for(const z of [-2.62,-1.38])B(.12,1.02,.12,x,.52,z
 B(3.9,.12,.13,-4,.55,-1.28,woodDark);
 B(1.22,.76,.10,-4,1.68,-2.48,metal);
 const monitorScreen=B(1.12,.65,.025,-4,1.69,-2.415,screen);
+monitorScreen.material.color.setHex(0x111820);monitorScreen.material.emissive=new THREE.Color(0x000000);monitorScreen.material.emissiveIntensity=0;
 B(.13,.34,.13,-4,1.30,-2.48,metal);B(.52,.055,.32,-4,1.22,-2.48,metal);
 // Monitor status light and webcam
 B(.035,.012,.012,-4,1.37,-2.397,M(0x70c58a));
