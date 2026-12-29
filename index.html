@@ -221,24 +221,54 @@ for(let y of [.30,.62,.94]){
 }
 B(2.15,.045,.70,5.10,1.13,6.48,spawnDark);
 // Framed wall poster: paper handling and print workflow
-function makeWallPoster(x,y,w,heading,sub,accent){
- B(w+.12,1.42,.07,x,y,6.57,spawnDark);
- const cv=document.createElement('canvas');cv.width=512;cv.height=640;const g=cv.getContext('2d');
- g.fillStyle='#f2efe7';g.fillRect(0,0,512,640);g.fillStyle=accent;g.fillRect(0,0,512,105);
- g.fillStyle='#fff';g.font='bold 32px Arial';g.fillText(heading,24,65);
- g.fillStyle='#27323a';g.font='bold 27px Arial';g.fillText(sub,26,155);
- g.fillStyle='#b48732';g.fillRect(26,180,460,7);
- for(let i=0;i<3;i++){g.fillStyle=['#d8e0e2','#e4d4ad','#b9cbd0'][i];g.fillRect(28,220+i*112,112,78);g.fillStyle='#303840';g.font='bold 21px Arial';g.fillText(['PREPARE','PRINT','CHECK'][i],165,264+i*112);g.font='18px Arial';g.fillText(['Load clean A4 paper','Choose correct settings','Review the final output'][i],165,294+i*112)}
- g.fillStyle='#5d6870';g.font='18px Arial';g.fillText('PRINTERLAB 3D  •  WORKPLACE GUIDE',26,600);
+function makeWallPoster(x,y,w,heading,sub,accent,kind){
+ B(w+.18,1.58,.10,x,y,6.57,spawnDark);
+ B(w+.08,1.48,.025,x,y,6.505,M(0xc7bda9));
+ const cv=document.createElement('canvas');cv.width=720;cv.height=960;const g=cv.getContext('2d');
+ g.fillStyle='#f3f0e8';g.fillRect(0,0,720,960);
+ g.fillStyle=accent;g.fillRect(0,0,720,150);
+ g.fillStyle='#fff';g.font='bold 48px Arial';g.fillText(heading,38,94);
+ g.fillStyle='#28333b';g.font='bold 39px Arial';g.fillText(sub,42,220);
+ g.fillStyle='#b48732';g.fillRect(42,250,636,9);
+ if(kind==='guide'){
+  // Editorial printer illustration with paper path and clear numbered workflow
+  g.fillStyle='#26323a';g.fillRect(110,350,500,250);g.fillStyle='#68747b';g.fillRect(145,385,430,175);
+  g.fillStyle='#e7e4dc';g.fillRect(245,315,230,65);g.fillStyle='#fff';g.fillRect(260,328,200,38);
+  g.fillStyle='#d4af37';g.fillRect(180,580,360,18);
+  g.fillStyle='#26323a';g.font='bold 29px Arial';g.fillText('01  LOAD   ·   02  PRINT   ·   03  CHECK',48,690);
+  g.fillStyle='#5d6870';g.font='25px Arial';g.fillText('Prepare paper, choose settings, inspect output.',48,755);
+ }else{
+  // Paper care editorial illustration
+  g.fillStyle='#d8e2e4';g.fillRect(80,330,250,270);g.fillStyle='#fff';g.fillRect(112,360,190,210);
+  g.fillStyle='#d4af37';g.fillRect(390,330,240,270);g.fillStyle='#fff';g.fillRect(420,360,180,210);
+  g.fillStyle='#28333b';g.font='bold 30px Arial';g.fillText('DRY',155,500);g.fillText('CLEAN',465,500);
+  g.font='26px Arial';g.fillText('Store flat • Avoid moisture • Keep edges aligned',48,690);
+  g.fillText('Fan paper gently and remove damaged sheets.',48,755);
+ }
+ g.fillStyle='#5d6870';g.font='21px Arial';g.fillText('PRINTERLAB 3D  /  WORKPLACE REFERENCE',42,900);
  const tx=new THREE.CanvasTexture(cv);tx.colorSpace=THREE.SRGBColorSpace;
- const mesh=new THREE.Mesh(new THREE.PlaneGeometry(w,1.30),new THREE.MeshBasicMaterial({map:tx}));mesh.position.set(x,y,6.525);scene.add(mesh);
+ const mesh=new THREE.Mesh(new THREE.PlaneGeometry(w,1.48),new THREE.MeshBasicMaterial({map:tx}));mesh.position.set(x,y,6.475);scene.add(mesh);
 }
-makeWallPoster(-1.65,3.45,1.18,'PRINT GUIDE','A GOOD PRINT STARTS HERE', '#315e75');
-makeWallPoster(1.65,3.45,1.18,'PAPER CARE','KEEP PAPER CLEAN & DRY', '#806044');
+makeWallPoster(-1.65,3.45,1.18,'PRINT WORKFLOW','FROM FILE TO FINISHED PAGE', '#315e75','guide');
+makeWallPoster(1.65,3.45,1.18,'PAPER HANDLING','PROTECT EVERY SHEET', '#806044','paper');
 // Small wall clock between the posters
 const clockFace=new THREE.Mesh(new THREE.CircleGeometry(.31,32),new THREE.MeshStandardMaterial({color:0xf5f2e9,roughness:.8}));
 clockFace.position.set(0,4.65,6.53);scene.add(clockFace);
 const clockRim=new THREE.Mesh(new THREE.TorusGeometry(.33,.035,8,40),spawnDark);clockRim.position.set(0,4.65,6.51);scene.add(clockRim);
+// Warm, balanced lighting for the spawn-side wall: soft ambient fill and shielded sconces
+const spawnFill=new THREE.PointLight(0xffe8c8,18,9);spawnFill.position.set(0,3.8,4.6);scene.add(spawnFill);
+for(const x of [-3.5,3.5]){
+ const sconceBase=new THREE.Mesh(new THREE.BoxGeometry(.28,.42,.12),spawnDark);sconceBase.position.set(x,4.45,6.58);scene.add(sconceBase);
+ const sconceGlow=new THREE.Mesh(new THREE.BoxGeometry(.16,.27,.035),new THREE.MeshBasicMaterial({color:0xffe2a8}));sconceGlow.position.set(x,4.45,6.50);scene.add(sconceGlow);
+ const light=new THREE.PointLight(0xffdca0,10,4);light.position.set(x,4.2,5.8);scene.add(light);
+}
+// Small practical wall shelf with neatly arranged stationery and a potted desk plant
+B(1.45,.10,.38,-3.25,1.75,6.48,spawnWood);
+for(let i=0;i<3;i++){B(.24,.12,.22,-3.72+i*.43,1.87,6.42,[M(0x9b7654),M(0x536d7a),M(0xb8b1a2)][i])}
+B(.30,.24,.30,3.20,.22,6.30,M(0x8b6548));
+const plantPot=new THREE.Mesh(new THREE.CylinderGeometry(.14,.11,.23,16),M(0x9b7654));plantPot.position.set(3.2,.46,6.30);scene.add(plantPot);
+for(let i=0;i<5;i++){const ang=i*Math.PI*2/5;const leaf=new THREE.Mesh(new THREE.SphereGeometry(.09,10,8),M(0x55745b));leaf.scale.set(.65,1.8,.55);leaf.position.set(3.2+Math.cos(ang)*.12,.68+Math.sin(ang)*.06,6.30+Math.sin(ang)*.12);scene.add(leaf)}
+
 B(.018,.22,.018,0,4.70,6.49,spawnDark);B(.16,.018,.018,.07,4.60,6.49,spawnDark);
 
 for(let x=-5;x<=5;x+=5){const l=new THREE.PointLight(0xffedcf,35,10);l.position.set(x,4.5,-1);scene.add(l)}
