@@ -217,10 +217,10 @@ function furnitureMaterial(hex,kind='wood',roughness=.82){
 }
 function B(w,h,d,x,y,z,m){const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);o.position.set(x,y,z);o.castShadow=true;o.receiveShadow=true;scene.add(o);return o}
 B(16,.2,14,0,-.12,0,M(0x777d82));B(16,6,.2,0,3,-7,M(0xe4e1d8));B(.2,6,14,-8,3,0,M(0xd8d7d0));B(.2,6,14,8,3,0,M(0xd8d7d0));
-// Close the missing entrance-side wall (+Z). The blue surface seen when turning away from the printer was the blue-grey scene background/fog showing through this open side.
-// Solid interior face on the +Z wall (the wall directly behind the player's spawn position).
-const entranceWall=new THREE.Mesh(new THREE.PlaneGeometry(15.96,5.96),new THREE.MeshBasicMaterial({color:0xd8d7d0,side:THREE.DoubleSide,toneMapped:false}));
-entranceWall.position.set(0,3,6.885);entranceWall.renderOrder=3;scene.add(entranceWall);
+// Close the spawn-side (+Z) wall with a full solid wall slab and an oversized interior finish face. This prevents blue scene background/fog from showing through at the floor, ceiling, or side edges.
+B(16.08,6.18,.22,0,3,7.0,M(0xd8d7d0));
+const entranceWall=new THREE.Mesh(new THREE.PlaneGeometry(16.12,6.20),new THREE.MeshBasicMaterial({color:0xd8d7d0,side:THREE.DoubleSide,toneMapped:false,depthWrite:true}));
+entranceWall.position.set(0,3,6.875);entranceWall.renderOrder=3;scene.add(entranceWall);
 // Spawn-side wall decor: realistic office storage and framed printing reference posters
 const spawnWood=furnitureMaterial(0x76543b,'wood',.82),spawnDark=furnitureMaterial(0x303840,'metal',.78),spawnMetal=furnitureMaterial(0x9a9fa2,'metal',.5),spawnPaper=furnitureMaterial(0xf2efe7,'paper',.9);
 // Two compact metal supply lockers at the left end of the wall
