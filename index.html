@@ -201,6 +201,20 @@ const camera=new THREE.PerspectiveCamera(72,innerWidth/innerHeight,.1,80);camera
 const renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:'high-performance'});renderer.setPixelRatio(Math.min(devicePixelRatio,1.5));renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.05;document.body.appendChild(renderer.domElement);
 scene.add(new THREE.HemisphereLight(0xe7f2ff,0x61564b,2));const sun=new THREE.DirectionalLight(0xffe6c2,2.2);sun.position.set(-5,9,5);sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);sun.shadow.camera.left=-12;sun.shadow.camera.right=12;sun.shadow.camera.top=12;sun.shadow.camera.bottom=-12;sun.shadow.bias=-0.0003;scene.add(sun);
 const M=(c,r=.8)=>new THREE.MeshStandardMaterial({color:c,roughness:r});
+// Shared procedural surface finishes keep furniture detailed without per-object texture overhead.
+const furnitureTextureCache=new Map();
+function furnitureMaterial(hex,kind='wood',roughness=.82){
+ const key=hex+'-'+kind+'-'+roughness;if(furnitureTextureCache.has(key))return furnitureTextureCache.get(key);
+ const cv=document.createElement('canvas');cv.width=512;cv.height=512;const g=cv.getContext('2d');
+ g.fillStyle='#'+hex.toString(16).padStart(6,'0');g.fillRect(0,0,512,512);
+ let seed=(hex^kind.length*2654435761)>>>0;const rand=()=>{seed=(seed*1664525+1013904223)>>>0;return seed/4294967296};
+ if(kind==='wood'){for(let i=0;i<150;i++){const y=rand()*512,a=.035+rand()*.075;g.strokeStyle=i%4?'rgba(35,19,10,'+a+')':'rgba(255,224,180,'+(a*.8)+')';g.lineWidth=i%9===0?2:1;g.beginPath();g.moveTo(0,y);g.bezierCurveTo(130,y-8-rand()*8,360,y+8,512,y-3);g.stroke()}}
+ else if(kind==='metal'){for(let i=0;i<700;i++){const y=rand()*512;g.fillStyle=rand()>.5?'rgba(255,255,255,.035)':'rgba(0,0,0,.035)';g.fillRect(0,y,512,rand()*1.4+.3)}}
+ else if(kind==='fabric'||kind==='rug'){for(let i=0;i<512;i+=5){g.strokeStyle='rgba(255,255,255,.055)';g.beginPath();g.moveTo(i,0);g.lineTo(i,512);g.stroke();g.strokeStyle='rgba(0,0,0,.055)';g.beginPath();g.moveTo(0,i);g.lineTo(512,i);g.stroke()}if(kind==='rug'){g.strokeStyle='rgba(220,200,155,.35)';g.lineWidth=9;g.strokeRect(12,12,488,488)}}
+ else if(kind==='paper'||kind==='cardboard'){for(let i=0;i<1100;i++){g.fillStyle=rand()>.5?'rgba(255,255,255,.12)':'rgba(70,60,45,.055)';g.fillRect(rand()*512,rand()*512,rand()*2+.4,rand()*3+.5)}}
+ const map=new THREE.CanvasTexture(cv);map.colorSpace=THREE.SRGBColorSpace;map.wrapS=map.wrapT=THREE.RepeatWrapping;map.repeat.set(kind==='wood'?2:1,1);
+ const mat=new THREE.MeshStandardMaterial({color:0xffffff,map,roughness});furnitureTextureCache.set(key,mat);return mat
+}
 function B(w,h,d,x,y,z,m){const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);o.position.set(x,y,z);o.castShadow=true;o.receiveShadow=true;scene.add(o);return o}
 B(16,.2,14,0,-.12,0,M(0x777d82));B(16,6,.2,0,3,-7,M(0xe4e1d8));B(.2,6,14,-8,3,0,M(0xd8d7d0));B(.2,6,14,8,3,0,M(0xd8d7d0));
 // Close the missing entrance-side wall (+Z). The blue surface seen when turning away from the printer was the blue-grey scene background/fog showing through this open side.
@@ -208,7 +222,7 @@ B(16,.2,14,0,-.12,0,M(0x777d82));B(16,6,.2,0,3,-7,M(0xe4e1d8));B(.2,6,14,-8,3,0,
 const entranceWall=new THREE.Mesh(new THREE.PlaneGeometry(15.96,5.96),new THREE.MeshBasicMaterial({color:0xd8d7d0,side:THREE.DoubleSide,toneMapped:false}));
 entranceWall.position.set(0,3,6.885);entranceWall.renderOrder=3;scene.add(entranceWall);
 // Spawn-side wall decor: realistic office storage and framed printing reference posters
-const spawnWood=M(0x76543b,.82),spawnDark=M(0x303840,.78),spawnMetal=M(0x9a9fa2,.5),spawnPaper=M(0xf2efe7,.9);
+const spawnWood=furnitureMaterial(0x76543b,'wood',.82),spawnDark=furnitureMaterial(0x303840,'metal',.78),spawnMetal=furnitureMaterial(0x9a9fa2,'metal',.5),spawnPaper=furnitureMaterial(0xf2efe7,'paper',.9);
 // Two compact metal supply lockers at the left end of the wall
 for(const x of [-5.65,-4.05]){
  B(1.35,2.05,.48,x,1.05,6.57,spawnDark);
@@ -219,7 +233,7 @@ for(const x of [-5.65,-4.05]){
  for(let k=0;k<4;k++)B(.48,.018,.018,x,1.34+k*.20,6.245,M(0x303840));
 }
 // Right-side spawn cabinet: finished timber credenza with framed drawer fronts and hardware.
-const credenzaWood=M(0x805b3e,.72),credenzaEdge=M(0x49352a,.82),credenzaBrass=M(0xb49a62,.48);
+const credenzaWood=furnitureMaterial(0x805b3e,'wood',.72),credenzaEdge=furnitureMaterial(0x49352a,'wood',.82),credenzaBrass=furnitureMaterial(0xb49a62,'metal',.48);
 B(2.05,1.05,.62,5.10,.55,6.48,credenzaWood);
 B(2.10,.07,.66,5.10,1.10,6.48,credenzaEdge);
 B(2.12,.055,.68,5.10,.045,6.48,credenzaEdge);
@@ -303,7 +317,7 @@ for(let x=-5;x<=5;x+=5){const l=new THREE.PointLight(0xffedcf,35,10);l.position.
 // Computer workstation: proportioned desk, monitor, keyboard, mouse and PC
 
 // --- Printer shop fit-out: customer counter, paper stock and service supplies ---
-const shopCounterWood=M(0x806044,.78),shopTrim=M(0x3b4145,.58),shopPaper=M(0xf4f1e8,.94),shopBlue=M(0x456575,.8),shopBox=M(0xb39b78,.92);
+const shopCounterWood=furnitureMaterial(0x806044,'wood',.78),shopTrim=furnitureMaterial(0x3b4145,'metal',.58),shopPaper=furnitureMaterial(0xf4f1e8,'paper',.94),shopBlue=furnitureMaterial(0x456575,'fabric',.8),shopBox=furnitureMaterial(0xb39b78,'cardboard',.92);
 // Customer service counter: left wall, front-middle; grouped so every accessory
 // shares one transform and cannot drift away from the counter.
 const counterGroup=new THREE.Group();
@@ -339,7 +353,7 @@ const counterNotice=document.createElement('canvas');counterNotice.width=512;cou
 const counterSign=new THREE.Mesh(new THREE.PlaneGeometry(1.08,.54),new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(counterNotice),side:THREE.DoubleSide}));
 counterSign.position.set(0,1.24,.49);counterGroup.add(counterSign);
 // Paper-stock shelving along the right wall, away from the printer approach.
-const shelfMat=M(0x6d5542,.82),shelfMetal=M(0x626d73,.62);
+const shelfMat=furnitureMaterial(0x6d5542,'wood',.82),shelfMetal=furnitureMaterial(0x626d73,'metal',.62);
 B(.62,2.45,3.35,7.55,1.225,-2.85,shelfMat);
 for(const y of [.22,.88,1.54,2.20]){B(.72,.055,3.48,7.48,y,-2.85,shelfMetal);B(.70,.035,3.40,7.48,y+.035,-2.85,shopCounterWood)}
 for(let level=0;level<3;level++){
@@ -354,8 +368,8 @@ for(let level=0;level<3;level++){
 // Labeled paper cartons and spare stock on the lowest shelf.
 for(let i=0;i<2;i++){B(.43,.40,.72,7.40,.52,-4.0+i*1.18,shopBox);B(.012,.22,.38,7.175,.53,-4.0+i*1.18,shopPaper)}
 // Customer waiting corner: upgraded upholstery, wood detailing and a defined seating zone.
-const chairMat=M(0x46535a,.72),chairCushion=M(0x777d7d,.9),chairPiping=M(0xb89a70,.78);
-const waitingRug=M(0x34434a,.95),waitingWood=M(0x76543b,.72);
+const chairMat=furnitureMaterial(0x46535a,'fabric',.72),chairCushion=furnitureMaterial(0x777d7d,'fabric',.9),chairPiping=furnitureMaterial(0xb89a70,'fabric',.78);
+const waitingRug=furnitureMaterial(0x34434a,'rug',.95),waitingWood=furnitureMaterial(0x76543b,'wood',.72);
 function shopChair(x,z,turn=0){
  const g=new THREE.Group();g.position.set(x,0,z);g.rotation.y=turn;scene.add(g);
  const part=(w,h,d,px,py,pz,mat)=>{const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat);o.position.set(px,py,pz);o.castShadow=true;o.receiveShadow=true;g.add(o);return o};
