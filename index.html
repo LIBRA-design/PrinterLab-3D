@@ -141,11 +141,11 @@ B(.055,.055,.018,-6.12,.89,-1.632,M(0x75b98a));
 for(let i=0;i<5;i++)B(.25,.012,.012,-6.12,.42+i*.055,-1.632,M(0x11171c));
 B(.08,.08,.025,-6.12,.77,-1.63,M(0x11171c));
 // Separate printer stand beside the computer desk
-B(1.68,.12,1.42,-.85,.78,-2.3,wood);
-for(const x of [-1.57,-.13])for(const z of [-2.91,-1.69])B(.09,.72,.09,x,.36,z,metal);
-B(1.62,.07,1.36,-.85,.17,-2.3,woodDark);
+B(1.35,.12,1.22,-.85,.78,-2.3,wood);
+for(const x of [-1.42,-.28])for(const z of [-2.82,-1.78])B(.085,.72,.085,x,.36,z,metal);
+B(1.29,.07,1.16,-.85,.17,-2.3,woodDark);
 // Epson EcoTank L3210 — compact black all-in-one ink tank printer
-const printer=new THREE.Group();printer.position.set(-.85,.86,-2.3);printer.scale.setScalar(.78);scene.add(printer);
+const printer=new THREE.Group();printer.position.set(-.85,.86,-2.3);printer.scale.setScalar(.58);scene.add(printer);
 function P(w,h,d,x,y,z,m){const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);o.position.set(x,y,z);o.castShadow=true;o.receiveShadow=true;printer.add(o);return o}
 const white=M(0x17191b,.58),dark=M(0x080a0c,.48),plastic=M(0x25282b,.62),glass=M(0x111a20,.22);
 const tankColors=[M(0x17191b,.35),M(0xd5c82b,.35),M(0xc34b82,.35),M(0x36a6c9,.35)];
@@ -305,9 +305,10 @@ function createPrintedPageTexture(job){
 function spawnPrintSheet(){
  const paperLengths={'A4':1.28,'Short (Letter · 8.5 × 11 in)':1.19,'Long (8.5 × 13 in)':1.41};
  const sheetLength=paperLengths[activeJob.settings.size]||1.28;
+ const pageDepth=activeJob.settings.orientation==='Landscape'?.92/(.92/sheetLength):sheetLength;
  const texture=createPrintedPageTexture(activeJob);
  const material=new THREE.MeshStandardMaterial({map:texture,color:0xffffff,roughness:.94,side:THREE.DoubleSide});
- activeSheet=new THREE.Mesh(new THREE.BoxGeometry(.92,.012,sheetLength),material);activeSheet.castShadow=true;scene.add(activeSheet);printElapsed=0
+ activeSheet=new THREE.Mesh(new THREE.BoxGeometry(.92,.012,pageDepth),material);activeSheet.castShadow=true;scene.add(activeSheet);printElapsed=0
 }
 function updatePhysicalPrint(dt){
  if(!printBusy||!activeJob)return;if(!activeSheet)spawnPrintSheet();printElapsed+=dt;
