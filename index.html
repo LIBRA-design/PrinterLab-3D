@@ -284,14 +284,14 @@ B(3.0,.055,.045,4.45,.48,-2.095,M(0x4b3528,.8));
 for(let i=0;i<2;i++){
  const tx=3.65+i*.92;
  B(.72,.045,.48,tx,.97,-2.48,shopTrim);
- B(.72,.025,.46,tx,1.06,-2.48,shopMetal);
- for(const z of [-2.70,-2.26])B(.025,.10,.025,tx,1.10,z,shopMetal);
+ B(.72,.025,.46,tx,1.06,-2.48,spawnMetal);
+ for(const z of [-2.70,-2.26])B(.025,.10,.025,tx,1.10,z,spawnMetal);
  for(let k=0;k<4;k++)B(.58,.008,.39,tx,1.075+k*.012,-2.48,shopPaper);
 }
 function shopSupply(x,y,z,w,h,d,mat){return B(w,h,d,x,y,z,mat)}
 // Counter stationery: calculator, stapler, tape, scissors, ruler and pens.
 shopSupply(4.95,.99,-2.40,.25,.035,.19,shopTrim);
-for(let r=0;r<3;r++)for(let c=0;c<4;c++)shopSupply(4.85+c*.055,.012+.99,-2.47+r*.045,.035,.012,.025,shopMetal);
+for(let r=0;r<3;r++)for(let c=0;c<4;c++)shopSupply(4.85+c*.055,.012+.99,-2.47+r*.045,.035,.012,.025,spawnMetal);
 shopSupply(5.45,.99,-2.72,.23,.055,.12,M(0x343b42,.55));
 shopSupply(5.45,1.03,-2.72,.16,.025,.07,M(0x9b9fa0,.5));
 const tapeRing=new THREE.Mesh(new THREE.TorusGeometry(.075,.018,8,20),M(0xb8b9b3,.55));tapeRing.position.set(3.0,1.02,-2.35);scene.add(tapeRing);
@@ -322,7 +322,7 @@ function shopChair(x,z,turn=0){
  const g=new THREE.Group();g.position.set(x,0,z);g.rotation.y=turn;scene.add(g);
  const part=(w,h,d,px,py,pz,mat)=>{const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat);o.position.set(px,py,pz);o.castShadow=true;o.receiveShadow=true;g.add(o)};
  part(.62,.10,.58,0,.48,0,chairCushion);part(.62,.62,.10,0,.83,-.24,chairMat);
- for(const dx of [-.25,.25])for(const dz of [-.22,.22])part(.045,.48,.045,dx,.24,dz,shopMetal);
+ for(const dx of [-.25,.25])for(const dz of [-.22,.22])part(.045,.48,.045,dx,.24,dz,spawnMetal);
  part(.07,.055,.48,-.30,.70,0,chairMat);part(.07,.055,.48,.30,.70,0,chairMat);
 }
 shopChair(5.05,1.15,Math.PI);
