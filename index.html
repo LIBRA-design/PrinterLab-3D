@@ -250,9 +250,16 @@ P(.49,.59,.045,.76,.49,.974,dark);
 P(.43,.49,.018,.76,.48,1.004,M(0x34383a));
 for(let i=0;i<4;i++){const x=.61+i*.1;P(.075,.31,.025,x,.43,1.019,tankColors[i]);P(.075,.035,.028,x,.61,1.02,M(0x090b0c))}
 for(let i=0;i<4;i++)P(.065,.035,.018,.61+i*.1,.78,1.012,M(0x090b0c));
-// Top-left control buttons; the first button is the physical printer power switch.
-let printerPowerButton=null;for(let i=0;i<4;i++){const b=new THREE.Mesh(new THREE.CylinderGeometry(.052,.052,.035,18),M(i===0?0x39463c:0x555b60));b.position.set(-.78+i*.16,1.09,.66);printer.add(b);if(i===0){printerPowerButton=b;b.userData={powerDevice:'printer',label:'EPSON PRINTER POWER BUTTON'};b.material.emissive=new THREE.Color(0x071409);b.material.emissiveIntensity=.35}}
+// Top control row.
+let printerPowerButton=null;for(let i=0;i<4;i++){const b=new THREE.Mesh(new THREE.CylinderGeometry(.045,.045,.025,18),M(i===0?0x39463c:0x555b60));b.position.set(-.78+i*.16,1.09,.66);printer.add(b)}
 P(.72,.025,.22,-.55,1.09,.67,plastic);
+// Large, front-facing printer power switch above the ink windows.
+P(.19,.19,.035,-.78,.79,.986,M(0x111518));
+printerPowerButton=P(.105,.105,.075,-.78,.79,1.025,M(0x39463c));
+printerPowerButton.userData={powerDevice:'printer',label:'EPSON L3210 POWER BUTTON'};
+printerPowerButton.material.emissive=new THREE.Color(0x071409);
+printerPowerButton.material.emissiveIntensity=.7;
+const printerPowerSymbol=P(.045,.045,.012,-.78,.79,1.067,M(0xc5c9c4));
 // Rear paper feeder folds down when closed and stands upright when open
 const trayHinge=new THREE.Mesh(new THREE.CylinderGeometry(.055,.055,1.72,16),dark);trayHinge.rotation.z=Math.PI/2;trayHinge.position.set(0,.98,-.91);printer.add(trayHinge);
 const trayPivot=new THREE.Group();trayPivot.position.set(0,.98,-.91);trayPivot.rotation.x=-Math.PI/2;printer.add(trayPivot);
@@ -297,8 +304,35 @@ function blocked(x,z){if(x< -7.4||x>7.4||z< -6.4||z>6.4)return true;return x>-.1
 function openComputer(){if(!workstationPowered){msg.textContent='PC IS OFF · Aim at the tower power button and tap INTERACT.';return}computerOpen=true;queue.classList.remove('open');dialog.classList.remove('open');computerUI.classList.add('open');computerUI.setAttribute('aria-hidden','false');hint.style.display='none'}
 function closeComputer(){computerOpen=false;computerUI.classList.remove('open');computerUI.setAttribute('aria-hidden','true')}
 function openPrinter(){if(!printerPowered){msg.textContent='PRINTER IS OFF · Aim at its power button and tap INTERACT.';return}panelOpen=true;panel.style.display='block';document.querySelector('#panel-scroll').scrollTop=0;hint.style.display='none';updateReadiness()}function closePrinterPanel(){panelOpen=false;panel.style.display='none'}
-let aimedPowerDevice=null;let audioContext=null;function playDeviceSound(kind){try{const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;if(!audioContext)audioContext=new AC();if(audioContext.state==='suspended')audioContext.resume();const now=audioContext.currentTime;const tones=kind==='pc-on'?[180,260,390]:kind==='pc-off'?[330,220]:kind==='printer-on'?[520,740]:kind==='printer-off'?[420,260]:[760];tones.forEach((hz,i)=>{const osc=audioContext.createOscillator(),gain=audioContext.createGain();osc.type=kind==='click'?'square':'sine';osc.frequency.setValueAtTime(hz,now+i*.13);gain.gain.setValueAtTime(.0001,now+i*.13);gain.gain.exponentialRampToValueAtTime(kind==='click'?.025:.045,now+i*.13+.025);gain.gain.exponentialRampToValueAtTime(.0001,now+i*.13+.19);osc.connect(gain);gain.connect(audioContext.destination);osc.start(now+i*.13);osc.stop(now+i*.13+.21)})}catch(e){}}
-function setDevicePower(device,on){if(device==='pc'){workstationPowered=on;pcPower.material.color.setHex(on?0x70c99a:0x34433b);pcPower.material.emissive.setHex(on?0x164b2c:0x06150c);monitorScreen.material.color.setHex(on?0x24516b:0x111820);monitorScreen.material.emissive=new THREE.Color(on?0x102b40:0x000000);monitorScreen.material.emissiveIntensity=on?.65:0;pcGlow.emissiveIntensity=on?.45:0;playDeviceSound(on?'pc-on':'pc-off');msg.textContent=on?'PC AND MONITOR POWERED ON':'PC AND MONITOR SHUT DOWN'}else{printerPowered=on;printerPowerButton.material.color.setHex(on?0x65a66a:0x39463c);printerPowerButton.material.emissive.setHex(on?0x164b2c:0x071409);playDeviceSound(on?'printer-on':'printer-off');msg.textContent=on?'EPSON L3210 POWERED ON':'EPSON L3210 POWERED OFF'}}
+let aimedPowerDevice=null;let audioContext=null;function playDeviceSound(kind){
+ try{
+  const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;
+  if(!audioContext)audioContext=new AC();
+  if(audioContext.state==='suspended')audioContext.resume();
+  const now=audioContext.currentTime;
+  const seq=kind==='pc-on'?[{f:160,t:0,d:.18},{f:240,t:.16,d:.2},{f:360,t:.34,d:.34}]:kind==='pc-off'?[{f:360,t:0,d:.18},{f:190,t:.16,d:.28}]:kind==='printer-on'?[{f:480,t:0,d:.12},{f:680,t:.12,d:.12},{f:880,t:.24,d:.22}]:kind==='printer-off'?[{f:620,t:0,d:.14},{f:380,t:.15,d:.22}]:[{f:900,t:0,d:.08}];
+  seq.forEach(v=>{
+   const osc=audioContext.createOscillator(),gain=audioContext.createGain();
+   osc.type='triangle';osc.frequency.setValueAtTime(v.f,now+v.t);
+   gain.gain.setValueAtTime(.0001,now+v.t);
+   gain.gain.exponentialRampToValueAtTime(.16,now+v.t+.018);
+   gain.gain.exponentialRampToValueAtTime(.0001,now+v.t+v.d);
+   osc.connect(gain);gain.connect(audioContext.destination);
+   osc.start(now+v.t);osc.stop(now+v.t+v.d+.02);
+  });
+ }catch(e){}
+}
+function setDevicePower(device,on){
+ playDeviceSound('click');
+ if(device==='pc'){
+  workstationPowered=on;pcPower.material.color.setHex(on?0x70c99a:0x34433b);pcPower.material.emissive.setHex(on?0x164b2c:0x06150c);
+  monitorScreen.material.color.setHex(on?0x24516b:0x111820);monitorScreen.material.emissive=new THREE.Color(on?0x102b40:0x000000);monitorScreen.material.emissiveIntensity=on?.65:0;pcGlow.emissiveIntensity=on?.45:0;
+  playDeviceSound(on?'pc-on':'pc-off');msg.textContent=on?'PC AND MONITOR POWERED ON':'PC AND MONITOR SHUT DOWN';
+ }else{
+  printerPowered=on;printerPowerButton.material.color.setHex(on?0x65a66a:0x39463c);printerPowerButton.material.emissive.setHex(on?0x164b2c:0x071409);printerPowerSymbol.material.color.setHex(on?0xffffff:0x777777);
+  playDeviceSound(on?'printer-on':'printer-off');msg.textContent=on?'EPSON L3210 POWERED ON':'EPSON L3210 POWERED OFF';
+ }
+}
 function interact(){if(computerOpen||panelOpen)return;if(aimedPowerDevice){setDevicePower(aimedPowerDevice,!((aimedPowerDevice==='pc')?workstationPowered:printerPowered));return}if(nearComputer)openComputer();else if(near)openPrinter()}
 document.querySelector('#act').onclick=interact;document.querySelector('#pc-close').onclick=closeComputer;document.querySelector('#power-start').onclick=()=>{};document.querySelector('#pc-close').onclick=closeComputer;document.querySelector('#close').onclick=closePrinterPanel;
 const panelScroll=document.querySelector('#panel-scroll');panelScroll.addEventListener('wheel',e=>e.stopPropagation(),{passive:true});panelScroll.addEventListener('touchmove',e=>e.stopPropagation(),{passive:true});
