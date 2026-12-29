@@ -1,0 +1,10 @@
+{
+  "name": "PrinterLab 3D",
+  "short_name": "PrinterLab",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#10151b",
+  "theme_color": "#10151b",
+  "orientation": "landscape",
+  "icons": []
+}
