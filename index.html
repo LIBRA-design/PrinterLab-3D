@@ -305,7 +305,7 @@ function createPrintedPageTexture(job){
 function spawnPrintSheet(){
  const paperLengths={'A4':1.28,'Short (Letter · 8.5 × 11 in)':1.19,'Long (8.5 × 13 in)':1.41};
  const sheetLength=paperLengths[activeJob.settings.size]||1.28;
- const pageDepth=activeJob.settings.orientation==='Landscape'?.92/(.92/sheetLength):sheetLength;
+ const pageDepth=activeJob.settings.orientation==='Landscape'?.92*.92/sheetLength:sheetLength;
  const texture=createPrintedPageTexture(activeJob);
  const material=new THREE.MeshStandardMaterial({map:texture,color:0xffffff,roughness:.94,side:THREE.DoubleSide});
  activeSheet=new THREE.Mesh(new THREE.BoxGeometry(.92,.012,pageDepth),material);activeSheet.castShadow=true;scene.add(activeSheet);printElapsed=0
