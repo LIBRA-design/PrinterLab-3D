@@ -256,7 +256,7 @@ function makeDocTexture(id,title,mode='color'){
 }
 function createPhysicalDocument(id,title,position,source='original',settings={}){
  const mesh=new THREE.Mesh(new THREE.BoxGeometry(.53,.009,.75),new THREE.MeshStandardMaterial({map:makeDocTexture(id,title,settings.color||'color'),roughness:.96,side:THREE.DoubleSide}));
- mesh.position.copy(position);mesh.rotation.x=-Math.PI/2;mesh.userData={docId:id,title,source,settings,physical:true};mesh.castShadow=true;scene.add(mesh);physicalDocs.push(mesh);return mesh;
+ mesh.position.copy(position);mesh.rotation.set(0,0,0);mesh.userData={docId:id,title,source,settings,physical:true};mesh.castShadow=true;scene.add(mesh);physicalDocs.push(mesh);return mesh;
 }
 const inputSamples=[['text','Office Notes'],['report','Monthly Office Report'],['photo','Sample Photograph'],['id','ID Photo Layout'],['blank','Blank A4 Document'],['long','Long Bond Paper Document']];
 inputSamples.forEach((d,i)=>{const col=i%3,row=Math.floor(i/3);createPhysicalDocument(d[0],d[1],new THREE.Vector3(inputTable.x-.62+col*.62,1.19,inputTable.z-.34+row*.66))});
@@ -272,7 +272,7 @@ function placeCarriedDocument(){
  if(!carriedPage)return;
  const p=carriedPage;
  if(openedLid&&camera.position.distanceTo(new THREE.Vector3(-.85,1.7,-2.3))<3.2){
-  p.position.set(-.85,1.53,-2.3);p.rotation.set(-Math.PI/2,0,0);p.userData.onScanner=true;originalOnGlass=true;scannerOriginal.visible=false;
+  p.position.set(-.85,1.53,-2.3);p.rotation.set(0,0,0);p.userData.onScanner=true;originalOnGlass=true;scannerOriginal.visible=false;
   scanDocumentMesh=p;document.querySelector('#original-summary').textContent=p.userData.title+' placed face down.';document.querySelector('#scan-status').textContent='Original aligned. Close the scanner lid.';document.querySelector('#original-place').disabled=true;document.querySelector('#original-remove').disabled=false;
  }else{
   const atInput=camera.position.distanceTo(new THREE.Vector3(inputTable.x,1.5,inputTable.z))<camera.position.distanceTo(new THREE.Vector3(outputTable.x,1.5,outputTable.z));
@@ -369,7 +369,7 @@ function updatePhysicalPrint(dt){
  if(t>=1){
   printedPages++;paperSheets=Math.max(0,paperSheets-1);paperLoaded=paperSheets>0;
   document.querySelector('#paper-count').textContent=paperSheets+' sheets • '+(paperLoaded?loadedPaperSize:'No paper');
-  activeSheet.position.copy(outputTray.localToWorld(new THREE.Vector3(0,.065,.48+Math.min(finishedPages.length,5)*.035)));activeSheet.quaternion.copy(outputTray.getWorldQuaternion(new THREE.Quaternion()));finishedPages.push(activeSheet);activeSheet=null;
+  activeSheet.position.copy(outputTray.localToWorld(new THREE.Vector3(0,.065,.48+Math.min(finishedPages.length,5)*.035)));activeSheet.quaternion.copy(outputTray.getWorldQuaternion(new THREE.Quaternion()));finishedPages.push(activeSheet);activeSheet.userData={docId:activeJob.doc,title:computerFiles[activeJob.doc]?.title||'Scanned document',source:activeJob.reason||'print',settings:{...activeJob.settings},physical:true};physicalDocs.push(activeSheet);activeSheet=null;
   updateQueueProgress();renderJobStatus();
   if(printedPages>=printPageTotal){printBusy=false;activeJob.state='done';printerStatus.textContent='PRINT COMPLETE';document.querySelector('#job-validation').textContent='Print complete · '+printedPages+' printed page(s) are on the output tray. Walk to the printer to inspect the document.';renderJobStatus()}
  }
