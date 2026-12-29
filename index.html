@@ -19,8 +19,8 @@
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
 const scene=new THREE.Scene();scene.background=new THREE.Color(0x9aa8b5);scene.fog=new THREE.Fog(0x9aa8b5,13,34);
 const camera=new THREE.PerspectiveCamera(72,innerWidth/innerHeight,.1,80);camera.position.set(0,1.65,6);
-const renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:'high-performance'});renderer.setPixelRatio(Math.min(devicePixelRatio,1.5));renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=true;renderer.outputColorSpace=THREE.SRGBColorSpace;document.body.appendChild(renderer.domElement);
-scene.add(new THREE.HemisphereLight(0xe7f2ff,0x61564b,2));const sun=new THREE.DirectionalLight(0xffe6c2,2.2);sun.position.set(-5,9,5);sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);scene.add(sun);
+const renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:'high-performance'});renderer.setPixelRatio(Math.min(devicePixelRatio,1.5));renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.05;document.body.appendChild(renderer.domElement);
+scene.add(new THREE.HemisphereLight(0xe7f2ff,0x61564b,2));const sun=new THREE.DirectionalLight(0xffe6c2,2.2);sun.position.set(-5,9,5);sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);sun.shadow.camera.left=-12;sun.shadow.camera.right=12;sun.shadow.camera.top=12;sun.shadow.camera.bottom=-12;sun.shadow.bias=-0.0003;scene.add(sun);
 const M=(c,r=.8)=>new THREE.MeshStandardMaterial({color:c,roughness:r});
 function B(w,h,d,x,y,z,m){const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);o.position.set(x,y,z);o.castShadow=true;o.receiveShadow=true;scene.add(o);return o}
 B(30,.2,30,0,-.12,0,M(0x777d82));B(30,6,.2,0,3,-7,M(0xd8d7d0));B(.2,6,30,-8,3,0,M(0xd8d7d0));B(.2,6,30,8,3,0,M(0xd8d7d0));
@@ -37,8 +37,36 @@ P(.48,.34,.08,.82,1.25,.79,dark);P(.39,.25,.025,.82,1.26,.735,M(0x234d60,.25));
 const trayPivot=new THREE.Group();trayPivot.position.set(0,.35,.78);printer.add(trayPivot);const trayMesh=new THREE.Mesh(new THREE.BoxGeometry(1.55,.12,.9),plastic);trayMesh.position.set(0,0,.38);trayPivot.add(trayMesh);const sheet=new THREE.Mesh(new THREE.BoxGeometry(1.35,.025,.72),M(0xf4f0df));sheet.position.set(0,.08,.4);trayPivot.add(sheet);
 P(1.35,.08,.55,0,1.05,.86,plastic);P(1.12,.025,.38,0,1.13,1.03,M(0xf7f4e8));
 for(const x of [-.72,.72])for(const z of [-.48,.48]){const w=new THREE.Mesh(new THREE.CylinderGeometry(.09,.09,.07,16),dark);w.rotation.z=Math.PI/2;w.position.set(x,.12,z);printer.add(w)}
-// Other shop furniture
-B(3,.08,.7,3.7,1.1,2.2,M(0x55483b));B(.12,1,.12,2.4,.55,2.2,M(0x40362e));B(.12,1,.12,5,.55,2.2,M(0x40362e));B(1.1,.65,.08,3.7,1.55,2.2,dark);B(1,.55,.02,3.7,1.55,2.14,M(0x314e5c));
+// Detailed room architecture: tiled floor, ceiling, window, trim and wall lights
+B(30,.12,30,0,-.25,0,M(0x9b9b96));
+for(let x=-7;x<=7;x+=1.5){const line=B(.012,.006,14,x,-.185,0,M(0x777c7e));line.castShadow=false}
+for(let z=-6;z<=6;z+=1.5){const line=B(14,.006,.012,0,-.184,z,M(0x777c7e));line.castShadow=false}
+B(30,.18,30,0,6.1,0,M(0xe8e5dc));
+B(4.8,2.7,.12,-3.8,3.1,-6.86,M(0x344653));
+B(4.45,2.35,.035,-3.8,3.1,-6.77,M(0x91b7c8,.25));
+B(.09,2.5,.12,-3.8,3.1,-6.68,M(0xe7e5df));B(4.5,.09,.12,-3.8,3.1,-6.68,M(0xe7e5df));
+B(.12,2.6,.18,-6.5,3,-6.72,M(0x9b7654));B(1.2,2.6,.12,5.9,1.3,-6.82,M(0x79583e));
+for(let x=-5;x<=5;x+=5){const panel=B(1.4,.08,.65,x,5.98,-1,M(0xf4f0e5));panel.castShadow=false;const lamp=new THREE.PointLight(0xffedcf,24,9);lamp.position.set(x,5.65,-1);scene.add(lamp)}
+// Printer surface detailing: seams, vents, feet, control keys, output slot and paper guides
+P(.035,1.28,.035,-1.02,.84,0,dark);P(.035,1.28,.035,1.02,.84,0,dark);
+P(1.15,.055,.035,0,.58,.79,dark);
+P(1.3,.09,.12,0,1.37,.82,plastic);
+for(let i=0;i<7;i++)P(.07,.018,.018,-.55+i*.18,.94,.79,dark);
+P(.52,.025,.32,.82,1.43,.79,M(0x17232b,.25));
+for(let i=0;i<3;i++){const key=new THREE.Mesh(new THREE.CylinderGeometry(.035,.035,.025,16),M(i===0?0x53a66d:0x8c969c));key.rotation.x=Math.PI/2;key.position.set(.58+i*.12,1.18,.84);printer.add(key)}
+for(let i=0;i<8;i++)P(.035,.025,.018,-.55+i*.15,.35,-.79,dark);
+for(const x of [-.58,.58]){P(.12,.12,.12,x,.05,.55,dark);P(.12,.12,.12,x,.05,-.55,dark)}
+// Paper stack and office supplies on the counter
+for(let i=0;i<5;i++)B(.62,.025,.82,-4,1.18+i*.027,-2.25,M(0xf3f0e7));
+B(.18,.2,.18,-2.55,1.22,-2.1,M(0xc34d3d));
+B(.16,.12,.16,-2.55,1.38,-2.1,M(0x343b40));
+// Storage shelves and boxes along the side wall
+B(.35,3.2,.5,-7.35,1.6,-3.8,M(0x76583f));
+for(let y=.55;y<3.3;y+=.9){B(1.2,.08,.65,-6.65,y,-3.8,M(0x795f49));for(let i=0;i<3;i++)B(.3,.48,.48,-7.05+i*.4,y+.28,-3.8,M([0xb8b1a2,0x667b88,0x9a8061][i]))}
+// A desk chair with seat, back and legs
+B(.72,.14,.72,-4, .65,.15,M(0x30383d));B(.72,.85,.14,-4,1.12,.48,M(0x30383d));B(.12,.55,.12,-4,.3,.15,M(0x343b40));
+for(const x of [-.28,.28])for(const z of [-.25,.25])B(.07,.42,.07,-4+x,.22,.15+z,M(0x343b40));
+//B(3,.08,.7,3.7,1.1,2.2,M(0x55483b));B(.12,1,.12,2.4,.55,2.2,M(0x40362e));B(.12,1,.12,5,.55,2.2,M(0x40362e));B(1.1,.65,.08,3.7,1.55,2.2,dark);B(1,.55,.02,3.7,1.55,2.14,M(0x314e5c));
 let yaw=0,pitch=0,forward=0,side=0,near=false,openedTray=false,openedLid=false,panelOpen=false;const hint=document.querySelector('#hint'),panel=document.querySelector('#panel'),msg=document.querySelector('#msg');
 function orient(){camera.rotation.order='YXZ';camera.rotation.y=yaw;camera.rotation.x=pitch}
 function blocked(x,z){if(x< -7.4||x>7.4||z< -6.4||z>6.4)return true;return x>1.1&&x<3.7&&z> -3.6&&z< -1.05}
