@@ -131,12 +131,73 @@ B(.17,.018,.065,-4,1.278,-1.49,M(0x68737a,.72));
 B(.48,.018,.56,-3.02,1.225,-1.78,M(0x252c32));
 B(.16,.07,.23,-3.02,1.27,-1.73,M(0x252a30));
 B(.018,.012,.045,-3.02,1.309,-1.70,M(0xd6a84a));
-// Desktop tower beside desk
-B(.48,.92,.72,-6.12,.57,-2.02,M(0x20262b));
-B(.40,.72,.025,-6.12,.57,-1.65,M(0x303941));
-B(.055,.055,.018,-6.12,.89,-1.632,M(0x75b98a));
-for(let i=0;i<5;i++)B(.25,.012,.012,-6.12,.42+i*.055,-1.632,M(0x11171c));
-B(.08,.08,.025,-6.12,.77,-1.63,M(0x11171c));
+// Realistic compact micro-ATX desktop tower, seated on the left side of the desk
+const pcCaseMat=M(0x171c21,.42),pcEdgeMat=M(0x303941,.48),pcGlassMat=new THREE.MeshStandardMaterial({color:0x18232b,metalness:.25,roughness:.22,transparent:true,opacity:.72}),pcGlow=new THREE.MeshStandardMaterial({color:0x5b9caa,emissive:0x173b45,emissiveIntensity:.45,roughness:.38});
+const pcX=-5.48,pcZ=-2.02,pcY=1.22;
+const pcTower=new THREE.Group();pcTower.position.set(pcX,pcY,pcZ);scene.add(pcTower);
+function pcB(w,h,d,x,y,z,mat){const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat);o.position.set(x,y,z);o.castShadow=true;o.receiveShadow=true;pcTower.add(o);return o}
+pcB(.58,.82,.82,0,.41,0,pcCaseMat); // compact tower shell
+pcB(.54,.76,.025,0,.41,.414,pcEdgeMat); // front fascia
+pcB(.48,.54,.012,0,.35,.432,M(0x11171c,.8)); // ventilation intake
+for(let i=0;i<13;i++)pcB(.40,.009,.008,0,.12+i*.038,.442,M(0x3a444b,.75));
+pcB(.12,.018,.012,0,.69,.442,M(0x090d11));
+const pcPower=pcB(.035,.035,.012,.19,.69,.445,M(0x70c99a));
+pcPower.material.emissive=new THREE.Color(0x164b2c);pcPower.material.emissiveIntensity=.6;
+pcB(.065,.018,.012,-.15,.69,.445,M(0x111820)); // USB port
+pcB(.065,.018,.012,-.15,.65,.445,M(0x111820));
+pcB(.025,.025,.012,-.04,.65,.445,M(0x080b0e)); // audio jack
+pcB(.54,.74,.018,0,.41,-.414,pcEdgeMat); // rear panel
+// Tinted side window and internal hardware, visible from the room-facing side
+pcB(.018,.70,.69,.301,.42,-.015,pcGlassMat);
+pcB(.025,.47,.36,.318,.43,-.04,M(0x252f37,.55)); // motherboard
+pcB(.035,.19,.17,.34,.49,.13,M(0x151b22)); // GPU
+pcB(.018,.38,.045,.342,.42,-.18,pcGlow); // RAM
+pcB(.018,.38,.045,.342,.42,-.11,pcGlow);
+pcB(.028,.17,.17,.345,.66,-.02,M(0x343d45)); // CPU cooler block
+const fanMat=M(0x0c1116,.6);
+for(const fy of [.23,.60]){const fan=new THREE.Mesh(new THREE.CylinderGeometry(.105,.105,.018,20),fanMat);fan.rotation.z=Math.PI/2;fan.position.set(.33,fy,-.27);pcTower.add(fan);const hub=new THREE.Mesh(new THREE.CylinderGeometry(.027,.027,.02,12),pcGlow);hub.rotation.z=Math.PI/2;hub.position.set(.345,fy,-.27);pcTower.add(hub)}
+for(const dx of [-.21,.21])for(const dz of [-.31,.31])pcB(.10,.025,.10,dx,.015,dz,M(0x090c10));
+pcTower.userData={interactionType:'hardware',label:'DESKTOP PC TOWER · inspect hardware'};
+
+// Workstation peripherals and small office accessories
+const accessoryMat=M(0x20262c,.62),rubberMat=M(0x101519,.9),silverMat=M(0x59636b,.42),cableMat=M(0x111519,.85),ledMat=new THREE.MeshStandardMaterial({color:0x75b98a,emissive:0x1a5930,emissiveIntensity:.55});
+function deskBox(w,h,d,x,y,z,mat,label){const o=B(w,h,d,x,y,z,mat);o.userData={interactionType:'hardware',label};return o}
+// Improve monitor bezel, lower chin and subtle side ventilation
+deskBox(1.18,.035,.025,-4,1.34,-2.397,accessoryMat,'MONITOR LOWER BEZEL');
+for(let i=0;i<5;i++)deskBox(.012,.004,.012,-4.48+i*.035,1.35,-2.413,silverMat,'MONITOR VENT');
+deskBox(.018,.018,.012,-3.48,1.36,-2.413,ledMat,'MONITOR POWER INDICATOR');
+// Compact speakers flanking the monitor, with visible drivers
+for(const sx of [-4.82,-3.18]){
+ deskBox(.22,.36,.20,sx,1.36,-2.30,accessoryMat,'DESKTOP SPEAKER');
+ const woofer=new THREE.Mesh(new THREE.CylinderGeometry(.065,.065,.018,20),rubberMat);woofer.rotation.x=Math.PI/2;woofer.position.set(sx,1.34,-2.19);scene.add(woofer);
+ const tweeter=new THREE.Mesh(new THREE.CylinderGeometry(.027,.027,.02,16),silverMat);tweeter.rotation.x=Math.PI/2;tweeter.position.set(sx,1.47,-2.185);scene.add(tweeter);
+}
+// Keyboard keycaps: restrained dark keycaps with a dedicated spacebar and navigation cluster
+for(let row=0;row<4;row++)for(let col=0;col<13;col++){
+ const k=deskBox(.067,.018,.062,-4.52+col*.087,1.282,-1.86+row*.096,keyMat,'KEYBOARD KEY');
+}
+deskBox(.39,.018,.065,-4,1.282,-1.49,keyMat,'KEYBOARD SPACEBAR');
+deskBox(.13,.018,.16,-3.32,1.282,-1.72,keyMat,'KEYBOARD NAVIGATION KEYS');
+// Ergonomic mouse shell, split buttons and scroll wheel
+deskBox(.17,.055,.25,-3.02,1.275,-1.73,accessoryMat,'COMPUTER MOUSE');
+deskBox(.072,.012,.11,-3.068,1.308,-1.68,pcEdgeMat,'MOUSE LEFT BUTTON');
+deskBox(.072,.012,.11,-2.972,1.308,-1.68,pcEdgeMat,'MOUSE RIGHT BUTTON');
+const mouseWheel=new THREE.Mesh(new THREE.CylinderGeometry(.018,.018,.035,12),silverMat);mouseWheel.rotation.z=Math.PI/2;mouseWheel.position.set(-3.02,1.315,-1.69);scene.add(mouseWheel);
+// USB flash drive beside the keyboard
+deskBox(.12,.035,.045,-4.92,1.255,-1.50,pcEdgeMat,'USB FLASH DRIVE');
+deskBox(.035,.025,.045,-4.985,1.255,-1.50,silverMat,'USB CONNECTOR');
+// Headset resting neatly at the far desk corner
+const headsetBand=new THREE.Mesh(new THREE.TorusGeometry(.16,.018,8,24,Math.PI),accessoryMat);headsetBand.rotation.z=Math.PI;headsetBand.position.set(-5.05,1.43,-1.53);scene.add(headsetBand);
+for(const hx of [-5.21,-4.89]){const cup=new THREE.Mesh(new THREE.BoxGeometry(.085,.13,.07),accessoryMat);cup.position.set(hx,1.36,-1.53);scene.add(cup)}
+// Cable runs: short, low-profile curves behind the monitor and down toward the PC
+function addDeskCable(points,radius=.012){const curve=new THREE.CatmullRomCurve3(points.map(p=>new THREE.Vector3(...p)));const mesh=new THREE.Mesh(new THREE.TubeGeometry(curve,18,radius,5,false),cableMat);mesh.castShadow=true;scene.add(mesh);return mesh}
+addDeskCable([[-4.55,1.18,-2.43],[-4.9,1.18,-2.50],[-5.18,1.13,-2.52],[-5.34,.98,-2.42],[-5.34,.88,-2.32]]);
+addDeskCable([[-4,1.20,-2.43],[-4,1.16,-2.55],[-4.65,1.14,-2.57],[-5.18,1.12,-2.53]]);
+addDeskCable([[-5.48,1.25,-2.42],[-5.48,1.05,-2.48],[-5.48,.78,-2.50],[-5.48,.25,-2.50]]);
+// Surge protector mounted under the desk edge, with sockets and a small switch
+deskBox(.62,.075,.13,-4.95,.48,-1.31,accessoryMat,'SURGE PROTECTOR');
+for(let i=0;i<4;i++)deskBox(.07,.012,.055,-5.18+i*.15,.525,-1.31,rubberMat,'POWER SOCKET');
+deskBox(.045,.025,.015,-4.62,.49,-1.235,ledMat,'POWER STRIP SWITCH');
 // Separate printer stand beside the computer desk
 B(1.35,.12,1.22,-.85,.78,-2.3,wood);
 for(const x of [-1.42,-.28])for(const z of [-2.82,-1.78])B(.085,.72,.085,x,.36,z,metal);
