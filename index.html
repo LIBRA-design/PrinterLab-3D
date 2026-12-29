@@ -14,6 +14,7 @@
 @media(pointer:coarse){#stick,#look,#act{display:block}#help{bottom:150px;max-width:42%}}
 
 /* Training console */
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
 #panel{width:min(94vw,430px);padding:0;display:none;overflow:hidden;display:none;background:#111820;border-color:#9a783c}
 .panel-head{display:flex;align-items:center;justify-content:space-between;padding:13px 14px 10px;background:#171f28;border-bottom:1px solid #ffffff18}
 .eyebrow,.section-heading>span{font-size:9px;letter-spacing:.15em;color:#d6a84a;font-weight:800}
@@ -61,7 +62,7 @@
 <div id="hud"><div class="brand">PRINTERLAB 3D<small>OFFICE / COMPUTER SHOP • PROTOTYPE 0.1</small></div><div id="hint">Printer nearby — tap INTERACT</div><div id="help">MOVE: joystick<br>LOOK: drag right side<br>DESKTOP: WASD + mouse • E</div><div id="stick"><div id="nub"></div></div><div id="look"></div><button id="act">INTERACT</button></div>
 <div id="panel">
  <header class="panel-head"><div><small class="eyebrow">PRINTERLAB 3D • TRAINING CONSOLE</small><h2>Epson EcoTank L3210</h2></div><button id="close" class="icon-close" aria-label="Close printer console">×</button></header>
- <div class="status-strip"><span class="status-dot"></span><span id="printer-status">SIMULATOR READY</span><span class="status-note">LOCAL TRAINING</span></div>
+ <div class="status-strip"><span class="status-dot"></span><span id="printer-status">SIMULATOR READY</span><span class="status-note">LOCAL TRAINING</span></div><p id="msg" class="sr-only" aria-live="polite"></p>
  <nav class="panel-tabs" aria-label="Printer sections">
   <button class="tab active" data-tab="print">Print</button><button class="tab" data-tab="physical">Paper & Trays</button><button class="tab" data-tab="scan">Scan / Copy</button><button class="tab" data-tab="care">Ink & Care</button><button class="tab" data-tab="learn">Training</button>
  </nav>
