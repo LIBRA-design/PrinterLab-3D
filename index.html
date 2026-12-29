@@ -39,8 +39,8 @@ P(1.35,.08,.55,0,1.05,.86,plastic);P(1.12,.025,.38,0,1.13,1.03,M(0xf7f4e8));
 for(const x of [-.72,.72])for(const z of [-.48,.48]){const w=new THREE.Mesh(new THREE.CylinderGeometry(.09,.09,.07,16),dark);w.rotation.z=Math.PI/2;w.position.set(x,.12,z);printer.add(w)}
 // Detailed room architecture: tiled floor, ceiling, window, trim and wall lights
 B(30,.12,30,0,-.25,0,M(0x9b9b96));
-for(let x=-7;x<=7;x+=1.5){const line=B(.012,.006,14,x,-.185,0,M(0x777c7e));line.castShadow=false}
-for(let z=-6;z<=6;z+=1.5){const line=B(14,.006,.012,0,-.184,z,M(0x777c7e));line.castShadow=false}
+for(let x=-7;x<=7;x+=1.5){const line=B(.012,.006,14,x,-.014,0,M(0x777c7e));line.castShadow=false}
+for(let z=-6;z<=6;z+=1.5){const line=B(14,.006,.012,0,-.014,z,M(0x777c7e));line.castShadow=false}
 B(30,.18,30,0,6.1,0,M(0xe8e5dc));
 B(4.8,2.7,.12,-3.8,3.1,-6.86,M(0x344653));
 B(4.45,2.35,.035,-3.8,3.1,-6.77,M(0x91b7c8,.25));
