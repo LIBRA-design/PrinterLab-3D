@@ -745,7 +745,7 @@ function playMachineSound(kind){
  try{
   const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;
   if(!audioContext)audioContext=new AC();if(audioContext.state==='suspended')audioContext.resume();
-  const now=audioContext.currentTime,ctx=audioContext;
+  const now=audioContext.currentTime,ctx=audioContext,variation=()=>.82+Math.random()*.38;
   const profiles={
    hinge:{duration:.42,base:105,peak:155,noise:0.12,filter:620},
    slide:{duration:.30,base:145,peak:210,noise:0.10,filter:900},
@@ -753,7 +753,7 @@ function playMachineSound(kind){
    motor:{duration:.92,base:105,peak:145,noise:0.055,filter:520},
    head:{duration:.42,base:260,peak:520,noise:0.045,filter:1900},
    eject:{duration:.48,base:130,peak:235,noise:0.16,filter:1250}
-  },p=profiles[kind]||profiles.slide,d=p.duration;
+  },base=profiles[kind]||profiles.slide,p={...base,duration:base.duration*variation(),base:base.base*variation(),peak:base.peak*variation(),noise:base.noise*variation(),filter:base.filter*variation()},d=p.duration;
   const osc=ctx.createOscillator(),og=ctx.createGain(),filter=ctx.createBiquadFilter(),noise=ctx.createBufferSource(),ng=ctx.createGain(),nf=ctx.createBiquadFilter();
   const buffer=ctx.createBuffer(1,Math.ceil(ctx.sampleRate*d),ctx.sampleRate),data=buffer.getChannelData(0);
   for(let i=0;i<data.length;i++)data[i]=(Math.random()*2-1)*(1-i/data.length*.22);
@@ -777,7 +777,7 @@ function setDevicePower(device,on){
   playDeviceSound(on?'printer-on':'printer-off');msg.textContent=on?'EPSON L3210 POWERED ON':'EPSON L3210 POWERED OFF';
  }
 }
-function interact(){if(computerOpen||panelOpen)return;if(aimedPowerDevice){setDevicePower(aimedPowerDevice,!((aimedPowerDevice==='pc')?workstationPowered:printerPowered));return}if(aimedInkTank){selectInkTank(aimedInkTank,true);return}if(nearComputer)openComputer();else if(near)openPrinter()}
+function interact(){if(computerOpen||panelOpen)return;if(carriedPage){if(!aimedSurfaceHit){msg.textContent='AIM AT A CLEAR SURFACE TO PLACE THE DOCUMENT.';return}if(aimedSurfaceHit.object===scannerGlass&&!openedLid){const t='SCANNER LID IS CLOSED · Open the lid before placing the original on the glass.';document.querySelector('#scan-status').textContent=t;msg.textContent=t;return}if(placeDocumentAtHit(aimedSurfaceHit))updatePageAction();return}if(aimedDocument){carryDocument(aimedDocument);msg.textContent='CARRYING '+aimedDocument.userData.title;updatePageAction();return}if(aimedPowerDevice){setDevicePower(aimedPowerDevice,!((aimedPowerDevice==='pc')?workstationPowered:printerPowered));return}if(aimedInkTank){selectInkTank(aimedInkTank,true);return}if(nearComputer)openComputer();else if(near)openPrinter()}
 document.querySelector('#act').onclick=interact;
 document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.disabled||b.id==='act')return;if(b.id==='scan-start'||b.id==='job-send'||b.id==='scan-copy'||b.id==='studio-print')return;playDeviceSound('ui')},true);document.querySelector('#pc-files').addEventListener('click',e=>{if(e.target.closest('.pc-file'))playDeviceSound('pc-key')});document.querySelector('#computer-ui').addEventListener('keydown',e=>{if(e.target.matches('input,textarea,[contenteditable=true]')&&e.key.length===1)playDeviceSound('pc-key')});document.querySelector('#pc-close').onclick=closeComputer;document.querySelector('#power-start').onclick=()=>{};document.querySelector('#pc-close').onclick=closeComputer;document.querySelector('#close').onclick=closePrinterPanel;
 const panelScroll=document.querySelector('#panel-scroll');panelScroll.addEventListener('wheel',e=>e.stopPropagation(),{passive:true});panelScroll.addEventListener('touchmove',e=>e.stopPropagation(),{passive:true});
@@ -923,7 +923,7 @@ function updatePageAction(){
  if(!aimedPowerDevice){const tankHits=raycaster.intersectObjects(inkTankTargets,false);if(tankHits.length){aimedInkTank=tankHits[0].object.userData.inkTank;label=tankHits[0].object.userData.label+' · TAP INTERACT TO INSPECT'}}
  if(!carriedPage){const hits=raycaster.intersectObjects(physicalDocs.filter(d=>d!==scanDocumentMesh||(d.userData.onScanner&&openedLid&&!scanBusy)),false);if(hits.length){aimedDocument=hits[0].object;label=aimedDocument.userData.title+' · '+(aimedDocument.userData.source==='print'?'Printed sheet':'Original document')+' · '+(aimedDocument.userData.settings?.size||'A4')}}
  else{const hits=raycaster.intersectObjects(scene.children,true);aimedSurfaceHit=hits.find(h=>{if(h.object===carriedPage||h.object.userData.physical||h.object.visible===false||!h.face)return false;const n=h.face.normal.clone().transformDirection(h.object.matrixWorld).normalize();return n.y>.65});if(aimedSurfaceHit){const obj=aimedSurfaceHit.object;if(obj.userData.interactionType==='document-table'){aimedTable=obj;label=obj.userData.label+' · placement surface'}else if(obj===scannerGlass){label='SCANNER GLASS · place original here'}else{label='PLACE ON '+(obj.userData.label||obj.name||'SURFACE')}}}
- if(carriedPage){pageAction.hidden=!aimedSurfaceHit;pageAction.textContent='Place '+carriedPage.userData.title}else{pageAction.hidden=!aimedDocument;pageAction.textContent=aimedDocument?'Pick up '+aimedDocument.userData.title:'Pick up document'}
+ const actionButton=document.querySelector('#act');if(carriedPage){actionButton.textContent=aimedSurfaceHit?'PLACE DOCUMENT':'INTERACT';pageAction.hidden=true}else if(aimedDocument){actionButton.textContent='PICK UP';pageAction.hidden=true}else{actionButton.textContent='INTERACT';pageAction.hidden=true}
  targetInfo.style.display=label?'block':'none';targetInfo.textContent=label;
 }
 function nearestDocument(){return aimedDocument}
@@ -936,7 +936,7 @@ function placeDocumentAtHit(hit){
  carriedPage=null;playDeviceSound('place');msg.textContent='PLACED: '+p.userData.title;return true;
 }
 function placeCarriedDocument(){if(!carriedPage)return;if(!openedLid){document.querySelector('#scan-status').textContent='Open scanner lid first.';return}const p=carriedPage;markDocumentOnScanner(p);carriedPage=null;playDeviceSound('place');msg.textContent='ORIGINAL PLACED ON SCANNER'}
-pageAction.onclick=()=>{if(carriedPage){if(aimedSurfaceHit&&placeDocumentAtHit(aimedSurfaceHit))updatePageAction()}else if(aimedDocument){carryDocument(aimedDocument);msg.textContent='CARRYING '+aimedDocument.userData.title;updatePageAction()}};
+pageAction.onclick=()=>{};
 let scanDocumentMesh=null;
 document.querySelector('#original-place').onclick=()=>{if(!carriedPage){document.querySelector('#scan-status').textContent='Pick up the document you want to scan, then place it on the glass.';return}placeCarriedDocument()};
 document.querySelector('#original-remove').onclick=()=>{if(scanBusy){document.querySelector('#scan-status').textContent='Wait for scanning to finish before removing the original.';return}if(!scanDocumentMesh||!originalOnGlass){document.querySelector('#scan-status').textContent='There is no original on the scanner glass.';return}if(!openedLid){document.querySelector('#scan-status').textContent='Open the scanner lid before removing the original.';return}const original=scanDocumentMesh;carryDocument(original);updatePageAction();document.querySelector('#scan-status').textContent=scanComplete?'Scan complete. Original picked up; scanned copy is ready.':'Original picked up. You can place it back on the glass when ready.'};
@@ -1062,7 +1062,7 @@ function spawnPrintSheet(){
  activeSheet=new THREE.Mesh(new THREE.BoxGeometry(pageWidth,.009,pageDepth),material);activeSheet.castShadow=true;scene.add(activeSheet);printElapsed=0
 }
 function updatePhysicalPrint(dt){
- if(!printBusy||!activeJob)return;if(!activeSheet)spawnPrintSheet();printElapsed+=dt;printSoundElapsed+=dt;if(printSoundElapsed>=1.05){printSoundElapsed=0;playMachineSound('motor');playMachineSound('head')};
+ if(!printBusy||!activeJob)return;if(!activeSheet)spawnPrintSheet();printElapsed+=dt;printSoundElapsed+=dt;if(printSoundElapsed>=.72+Math.random()*.55){printSoundElapsed=0;playMachineSound('motor');if(Math.random()>.35)playMachineSound('head')};
  const t=Math.min(1,printElapsed/3.4);const start=printer.localToWorld(new THREE.Vector3(0,.48,.99));const end=outputTray.localToWorld(new THREE.Vector3(0,.055,.48));const mid=outputTray.localToWorld(new THREE.Vector3(0,.18,.12));const v=t<.62?start.clone().lerp(mid,THREE.MathUtils.smoothstep(t/ .62,0,1)):mid.clone().lerp(end,THREE.MathUtils.smoothstep((t-.62)/.38,0,1));activeSheet.position.copy(v);activeSheet.quaternion.copy(outputTray.getWorldQuaternion(new THREE.Quaternion()));
  if(t>=1){
   printedPages++;paperSheets=Math.max(0,paperSheets-1);paperLoaded=paperSheets>0;
