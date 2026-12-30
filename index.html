@@ -209,6 +209,7 @@ function furnitureMaterial(hex,kind='wood',roughness=.82){
  g.fillStyle='#'+hex.toString(16).padStart(6,'0');g.fillRect(0,0,512,512);
  let seed=(hex^kind.length*2654435761)>>>0;const rand=()=>{seed=(seed*1664525+1013904223)>>>0;return seed/4294967296};
  if(kind==='wood'){for(let i=0;i<150;i++){const y=rand()*512,a=.035+rand()*.075;g.strokeStyle=i%4?'rgba(35,19,10,'+a+')':'rgba(255,224,180,'+(a*.8)+')';g.lineWidth=i%9===0?2:1;g.beginPath();g.moveTo(0,y);g.bezierCurveTo(130,y-8-rand()*8,360,y+8,512,y-3);g.stroke()}}
+ else if(kind==='wallwood'){for(let x=0;x<=512;x+=128){g.fillStyle='rgba(35,20,12,.10)';g.fillRect(x,0,2,512);g.fillStyle='rgba(255,226,185,.07)';g.fillRect(x+3,0,2,512)}for(let i=0;i<260;i++){const x=rand()*512,a=.025+rand()*.075;g.strokeStyle=i%5?'rgba(39,22,13,'+a+')':'rgba(226,190,145,'+(a*.8)+')';g.lineWidth=rand()*1.5+.35;g.beginPath();const y=rand()*512;g.moveTo(x,y);g.bezierCurveTo(x-3,y+70,x+4,y+150,x+rand()*3-1,y+512);g.stroke()}for(let i=0;i<7;i++){const x=rand()*512,y=rand()*512;g.strokeStyle='rgba(45,25,14,.16)';g.lineWidth=1;g.beginPath();g.ellipse(x,y,5+rand()*5,12+rand()*12,0,0,Math.PI*2);g.stroke()}}
  else if(kind==='metal'){for(let i=0;i<700;i++){const y=rand()*512;g.fillStyle=rand()>.5?'rgba(255,255,255,.035)':'rgba(0,0,0,.035)';g.fillRect(0,y,512,rand()*1.4+.3)}}
  else if(kind==='fabric'||kind==='rug'){for(let i=0;i<512;i+=5){g.strokeStyle='rgba(255,255,255,.055)';g.beginPath();g.moveTo(i,0);g.lineTo(i,512);g.stroke();g.strokeStyle='rgba(0,0,0,.055)';g.beginPath();g.moveTo(0,i);g.lineTo(512,i);g.stroke()}if(kind==='rug'){g.strokeStyle='rgba(220,200,155,.35)';g.lineWidth=9;g.strokeRect(12,12,488,488)}}
  else if(kind==='paper'||kind==='cardboard'){for(let i=0;i<1100;i++){g.fillStyle=rand()>.5?'rgba(255,255,255,.12)':'rgba(70,60,45,.055)';g.fillRect(rand()*512,rand()*512,rand()*2+.4,rand()*3+.5)}}
@@ -216,10 +217,13 @@ function furnitureMaterial(hex,kind='wood',roughness=.82){
  const mat=new THREE.MeshStandardMaterial({color:0xffffff,map,roughness});furnitureTextureCache.set(key,mat);return mat
 }
 function B(w,h,d,x,y,z,m){const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);o.position.set(x,y,z);o.castShadow=true;o.receiveShadow=true;scene.add(o);return o}
-B(16,.2,14,0,-.12,0,M(0x777d82));B(16,6,.2,0,3,-7,M(0xe4e1d8));B(.2,6,14,-8,3,0,M(0xd8d7d0));B(.2,6,14,8,3,0,M(0xd8d7d0));
-// Close the spawn-side (+Z) wall with a full solid wall slab and an oversized interior finish face. This prevents blue scene background/fog from showing through at the floor, ceiling, or side edges.
-B(16.08,6.18,.22,0,3,7.0,M(0xd8d7d0));
-const entranceWall=new THREE.Mesh(new THREE.PlaneGeometry(16.12,6.20),new THREE.MeshBasicMaterial({color:0xc9c6bc,side:THREE.DoubleSide,toneMapped:false,depthWrite:true}));
+B(16,.2,14,0,-.12,0,M(0x777d82));
+// Continuous warm timber finish across all four interior walls.
+const wallWoodMaterial=furnitureMaterial(0x765238,'wallwood',.88);
+B(16,6,.2,0,3,-7,wallWoodMaterial);B(.2,6,14,-8,3,0,wallWoodMaterial);B(.2,6,14,8,3,0,wallWoodMaterial);
+// Solid spawn-side wall with the same timber finish, including its visible interior face.
+B(16.08,6.18,.22,0,3,7.0,wallWoodMaterial);
+const entranceWall=new THREE.Mesh(new THREE.PlaneGeometry(16.12,6.20),new THREE.MeshStandardMaterial({color:0xffffff,map:wallWoodMaterial.map,roughness:.88,side:THREE.DoubleSide}));
 entranceWall.position.set(0,3,6.875);entranceWall.renderOrder=3;scene.add(entranceWall);
 // Spawn-side wall decor: realistic office storage and framed printing reference posters
 const spawnWood=furnitureMaterial(0x76543b,'wood',.82),spawnDark=furnitureMaterial(0x303840,'metal',.78),spawnMetal=furnitureMaterial(0x9a9fa2,'metal',.5),spawnPaper=furnitureMaterial(0xf2efe7,'paper',.9);
