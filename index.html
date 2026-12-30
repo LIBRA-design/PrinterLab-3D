@@ -1018,13 +1018,18 @@ function createPrintedPageTexture(job){
  ctx.fillText('Page '+(printedPages+1),right-w*.12,h-margin*.55); const texture=new THREE.CanvasTexture(canvas);texture.colorSpace=THREE.SRGBColorSpace;texture.anisotropy=renderer.capabilities.getMaxAnisotropy();return texture
 }
 function spawnPrintSheet(){
- const paperRatios={'A4':297/210,'Short (Letter · 8.5 × 11 in)':11/8.5,'Long (8.5 × 13 in)':13/8.5};
- const paperRatio=paperRatios[activeJob.settings.size]||paperRatios.A4;
+ // Physical sheet dimensions use one consistent scale: 8.5 inches (215.9 mm) = 0.53 world units.
+ // This keeps A4, Letter and Legal/Long sheets proportionally distinct on the output tray.
+ const mmToWorld=.53/215.9;
+ const paperDimensions={
+  'A4':{width:210,height:297},
+  'Short (Letter · 8.5 × 11 in)':{width:215.9,height:279.4},
+  'Long (8.5 × 13 in)':{width:215.9,height:330.2}
+ };
+ const dimensions=paperDimensions[activeJob.settings.size]||paperDimensions.A4;
  const landscape=activeJob.settings.orientation==='Landscape';
- const widthFactor=activeJob.settings.size==='A4'?210/215.9:1;
- const baseShortEdge=.53*widthFactor;
- const pageWidth=landscape?baseShortEdge*paperRatio:baseShortEdge;
- const pageDepth=landscape?baseShortEdge:baseShortEdge*paperRatio;
+ const pageWidth=(landscape?dimensions.height:dimensions.width)*mmToWorld;
+ const pageDepth=(landscape?dimensions.width:dimensions.height)*mmToWorld;
  const texture=createPrintedPageTexture(activeJob);
  const material=new THREE.MeshStandardMaterial({map:texture,color:0xffffff,roughness:.94,side:THREE.DoubleSide});
  activeSheet=new THREE.Mesh(new THREE.BoxGeometry(pageWidth,.009,pageDepth),material);activeSheet.castShadow=true;scene.add(activeSheet);printElapsed=0
