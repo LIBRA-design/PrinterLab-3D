@@ -18,7 +18,10 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           mkdir -p dist
-          gh run download 52643877491 --repo "$GITHUB_REPOSITORY" --name "PrinterLab-3D-Android-APK" --dir dist
+          BUILD_RUN="$(gh run list --repo "$GITHUB_REPOSITORY" --workflow build-android.yml --branch main --status success --limit 1 --json databaseId --jq '.[0].databaseId')"
+test -n "$BUILD_RUN"
+echo "Publishing APK from successful Android build run: $BUILD_RUN"
+gh run download "$BUILD_RUN" --repo "$GITHUB_REPOSITORY" --name "PrinterLab-3D-Android-APK" --dir dist
           APK="$(find dist -type f -name '*.apk' -print -quit)"
           test -n "$APK"
           cp "$APK" dist/PrinterLab-3D.apk
