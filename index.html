@@ -753,7 +753,8 @@ function setDevicePower(device,on){
  }
 }
 function interact(){if(computerOpen||panelOpen)return;if(aimedPowerDevice){setDevicePower(aimedPowerDevice,!((aimedPowerDevice==='pc')?workstationPowered:printerPowered));return}if(aimedInkTank){selectInkTank(aimedInkTank,true);return}if(nearComputer)openComputer();else if(near)openPrinter()}
-document.querySelector('#act').onclick=interact;document.querySelector('#pc-close').onclick=closeComputer;document.querySelector('#power-start').onclick=()=>{};document.querySelector('#pc-close').onclick=closeComputer;document.querySelector('#close').onclick=closePrinterPanel;
+document.querySelector('#act').onclick=interact;
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.disabled||b.id==='act')return;if(b.id==='scan-start'||b.id==='job-send'||b.id==='scan-copy'||b.id==='studio-print')return;playDeviceSound('ui')},true);document.querySelector('#pc-close').onclick=closeComputer;document.querySelector('#power-start').onclick=()=>{};document.querySelector('#pc-close').onclick=closeComputer;document.querySelector('#close').onclick=closePrinterPanel;
 const panelScroll=document.querySelector('#panel-scroll');panelScroll.addEventListener('wheel',e=>e.stopPropagation(),{passive:true});panelScroll.addEventListener('touchmove',e=>e.stopPropagation(),{passive:true});
 
 const printerStatus=document.querySelector('#printer-status');
