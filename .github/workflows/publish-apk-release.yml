@@ -1,0 +1,30 @@
+name: Publish PrinterLab 3D APK Release
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Release tag
+        required: true
+        default: v1.0.0
+permissions:
+  contents: write
+  actions: read
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Download previously built APK artifact
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p dist
+          gh run download 52643877491 --repo "$GITHUB_REPOSITORY" --name "PrinterLab-3D-Android-APK" --dir dist
+          APK="$(find dist -type f -name '*.apk' -print -quit)"
+          test -n "$APK"
+          cp "$APK" dist/PrinterLab-3D.apk
+      - name: Publish GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ inputs.tag }}
+        run: |
+          gh release create "$TAG" dist/PrinterLab-3D.apk --repo "$GITHUB_REPOSITORY" --title "PrinterLab 3D Android" --notes "First public Android release of PrinterLab 3D. Educational simulation; not a physical printer diagnostic or control tool."
