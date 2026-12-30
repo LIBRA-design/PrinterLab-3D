@@ -585,7 +585,8 @@ for(let x=-7;x<=7;x+=1.5){const line=B(.014,.006,14,x,-.014,0,M(0x62696c));line.
 for(let z=-6;z<=6;z+=1.5){const line=B(16,.006,.014,0,-.014,z,M(0x62696c));line.castShadow=false}
 B(16,.18,14,0,6.1,0,M(0xe8e5dc));
 // Solid interior back-wall facing: deliberately no window/glass pane, so the rear wall matches the side walls.
-const rearWallFace=new THREE.Mesh(new THREE.PlaneGeometry(15.96,5.96),new THREE.MeshBasicMaterial({color:roomWallColor,side:THREE.DoubleSide,toneMapped:false}));rearWallFace.position.set(0,3,-6.885);rearWallFace.renderOrder=2;scene.add(rearWallFace);
+// Textured interior face for the rear wall: this overlay must use the same timber map as the wall slab beneath it.
+const rearWallFace=new THREE.Mesh(new THREE.PlaneGeometry(15.96,5.96),new THREE.MeshStandardMaterial({color:0xffffff,map:wallWoodMaterial.map,roughness:.88,side:THREE.DoubleSide}));rearWallFace.position.set(0,3,-6.885);rearWallFace.renderOrder=2;scene.add(rearWallFace);
 B(15,.18,.08,0,.12,-6.86,M(0x8b8b82));B(.08,.18,13,-7.86,.12,0,M(0x8b8b82));B(.08,.18,13,7.86,.12,0,M(0x8b8b82));
 B(.12,2.6,.18,-6.5,3,-6.72,M(0x9b7654));B(1.2,2.6,.12,5.9,1.3,-6.82,M(0x79583e));
 // Training instruction whiteboard beside the window, visible from the printer approach
