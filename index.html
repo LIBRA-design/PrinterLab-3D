@@ -1018,12 +1018,16 @@ function createPrintedPageTexture(job){
  ctx.fillText('Page '+(printedPages+1),right-w*.12,h-margin*.55); const texture=new THREE.CanvasTexture(canvas);texture.colorSpace=THREE.SRGBColorSpace;texture.anisotropy=renderer.capabilities.getMaxAnisotropy();return texture
 }
 function spawnPrintSheet(){
- const paperLengths={'A4':1.28,'Short (Letter · 8.5 × 11 in)':1.19,'Long (8.5 × 13 in)':1.41};
- const sheetLength=paperLengths[activeJob.settings.size]||1.28;
- const pageDepth=activeJob.settings.orientation==='Landscape'?.92*.92/sheetLength:sheetLength;
+ const paperRatios={'A4':297/210,'Short (Letter · 8.5 × 11 in)':11/8.5,'Long (8.5 × 13 in)':13/8.5};
+ const paperRatio=paperRatios[activeJob.settings.size]||paperRatios.A4;
+ const landscape=activeJob.settings.orientation==='Landscape';
+ const widthFactor=activeJob.settings.size==='A4'?210/215.9:1;
+ const baseShortEdge=.53*widthFactor;
+ const pageWidth=landscape?baseShortEdge*paperRatio:baseShortEdge;
+ const pageDepth=landscape?baseShortEdge:baseShortEdge*paperRatio;
  const texture=createPrintedPageTexture(activeJob);
  const material=new THREE.MeshStandardMaterial({map:texture,color:0xffffff,roughness:.94,side:THREE.DoubleSide});
- activeSheet=new THREE.Mesh(new THREE.BoxGeometry(.53,.009,pageDepth*.58),material);activeSheet.castShadow=true;scene.add(activeSheet);printElapsed=0
+ activeSheet=new THREE.Mesh(new THREE.BoxGeometry(pageWidth,.009,pageDepth),material);activeSheet.castShadow=true;scene.add(activeSheet);printElapsed=0
 }
 function updatePhysicalPrint(dt){
  if(!printBusy||!activeJob)return;if(!activeSheet)spawnPrintSheet();printElapsed+=dt;
