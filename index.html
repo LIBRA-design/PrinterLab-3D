@@ -741,6 +741,31 @@ let aimedPowerDevice=null,aimedInkTank=null;let audioContext=null;function playD
   });
  }catch(e){}
 }
+function playMachineSound(kind){
+ try{
+  const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;
+  if(!audioContext)audioContext=new AC();if(audioContext.state==='suspended')audioContext.resume();
+  const now=audioContext.currentTime,ctx=audioContext;
+  const profiles={
+   hinge:{duration:.42,base:105,peak:155,noise:0.12,filter:620},
+   slide:{duration:.30,base:145,peak:210,noise:0.10,filter:900},
+   paper:{duration:.72,base:95,peak:180,noise:0.19,filter:1450},
+   motor:{duration:.92,base:105,peak:145,noise:0.055,filter:520},
+   head:{duration:.42,base:260,peak:520,noise:0.045,filter:1900},
+   eject:{duration:.48,base:130,peak:235,noise:0.16,filter:1250}
+  },p=profiles[kind]||profiles.slide,d=p.duration;
+  const osc=ctx.createOscillator(),og=ctx.createGain(),filter=ctx.createBiquadFilter(),noise=ctx.createBufferSource(),ng=ctx.createGain(),nf=ctx.createBiquadFilter();
+  const buffer=ctx.createBuffer(1,Math.ceil(ctx.sampleRate*d),ctx.sampleRate),data=buffer.getChannelData(0);
+  for(let i=0;i<data.length;i++)data[i]=(Math.random()*2-1)*(1-i/data.length*.22);
+  noise.buffer=buffer;filter.type='lowpass';filter.frequency.value=p.filter;nf.type='bandpass';nf.frequency.value=p.filter;nf.Q.value=.65;
+  osc.type='sawtooth';osc.frequency.setValueAtTime(p.base,now);osc.frequency.exponentialRampToValueAtTime(p.peak,now+d*.42);osc.frequency.exponentialRampToValueAtTime(p.base*.82,now+d);
+  og.gain.setValueAtTime(.0001,now);og.gain.exponentialRampToValueAtTime(kind==='motor'?.035:.055,now+.035);og.gain.setValueAtTime(kind==='motor'?.035:.055,now+d*.72);og.gain.exponentialRampToValueAtTime(.0001,now+d);
+  ng.gain.setValueAtTime(.0001,now);ng.gain.exponentialRampToValueAtTime(p.noise,now+.025);ng.gain.exponentialRampToValueAtTime(.0001,now+d);
+  osc.connect(og);og.connect(ctx.destination);noise.connect(nf);nf.connect(ng);ng.connect(ctx.destination);
+  osc.start(now);osc.stop(now+d+.02);noise.start(now);noise.stop(now+d+.02);
+  if(kind==='hinge'||kind==='slide'||kind==='eject'){const click=ctx.createOscillator(),cg=ctx.createGain();click.type='triangle';click.frequency.setValueAtTime(75,now+d*.72);cg.gain.setValueAtTime(.0001,now+d*.72);cg.gain.exponentialRampToValueAtTime(.09,now+d*.72+.008);cg.gain.exponentialRampToValueAtTime(.0001,now+d*.72+.085);click.connect(cg);cg.connect(ctx.destination);click.start(now+d*.72);click.stop(now+d*.82)}
+ }catch(e){}
+}
 function setDevicePower(device,on){
  playDeviceSound('click');
  if(device==='pc'){
@@ -826,9 +851,9 @@ function updateReadiness(){const checks={paper:paperLoaded,size:paperLoaded&&doc
 document.querySelector('#print-start').onclick=()=>{updateReadiness();printerStatus.textContent='USE COMPUTER TO SEND PRINT JOB';document.querySelector('#job-message').textContent='Document selection and print settings are handled at the computer workstation. Use the monitor to send a job to this printer.'};
 function updateReadinessFromControls(){updateReadiness();printerStatus.textContent='SIMULATOR READY'}
 updatePreview();updateReadiness();
-document.querySelector('#tray').onclick=()=>{openedTray=!openedTray;trayTarget=openedTray?0:-Math.PI/2;document.querySelector('#tray').textContent=openedTray?'Close rear paper feeder':'Open rear paper feeder';msg.textContent=openedTray?'REAR PAPER FEEDER OPEN — You can now load paper against the side guides.':'REAR PAPER FEEDER CLOSED — The paper support is folded back.';updateReadinessFromControls();closePrinterPanel()};
-document.querySelector('#paper').onclick=()=>{if(!openedTray){openedTray=true;trayTarget=0;document.querySelector('#tray').textContent='Close rear paper feeder'}if(paperLoaded){paperLoaded=false;paperSheets=0;feederPaper.visible=false;document.querySelector('#paper').textContent='Load selected paper';msg.textContent=loadedPaperSize.toUpperCase()+' PAPER REMOVED — The rear feeder is empty.'}else{loadedPaperSize=document.querySelector('#paper-load-size').value;paperLoaded=true;paperSheets=20;feederPaper.visible=true;playDeviceSound('paper-load');document.querySelector('#paper').textContent='Remove '+loadedPaperSize+' paper';msg.textContent=loadedPaperSize.toUpperCase()+' PAPER LOADED — 20 simulated sheets are in the rear feeder.'}updateReadinessFromControls();closePrinterPanel()};
-document.querySelector('#output').onclick=()=>{outputExtended=!outputExtended;outputTarget=outputExtended?0:-Math.PI/2;document.querySelector('#output').textContent=outputExtended?'Retract output tray':'Extend output tray';msg.textContent=outputExtended?'OUTPUT TRAY EXTENDED — Printed pages will collect here.':'OUTPUT TRAY RETRACTED — The front paper support is folded in.';updateReadinessFromControls();closePrinterPanel()};
+document.querySelector('#tray').onclick=()=>{openedTray=!openedTray;playMachineSound('hinge');trayTarget=openedTray?0:-Math.PI/2;document.querySelector('#tray').textContent=openedTray?'Close rear paper feeder':'Open rear paper feeder';msg.textContent=openedTray?'REAR PAPER FEEDER OPEN — You can now load paper against the side guides.':'REAR PAPER FEEDER CLOSED — The paper support is folded back.';updateReadinessFromControls();closePrinterPanel()};
+document.querySelector('#paper').onclick=()=>{if(!openedTray){openedTray=true;trayTarget=0;document.querySelector('#tray').textContent='Close rear paper feeder'}if(paperLoaded){paperLoaded=false;paperSheets=0;feederPaper.visible=false;document.querySelector('#paper').textContent='Load selected paper';msg.textContent=loadedPaperSize.toUpperCase()+' PAPER REMOVED — The rear feeder is empty.'}else{loadedPaperSize=document.querySelector('#paper-load-size').value;paperLoaded=true;paperSheets=20;feederPaper.visible=true;playMachineSound('paper');document.querySelector('#paper').textContent='Remove '+loadedPaperSize+' paper';msg.textContent=loadedPaperSize.toUpperCase()+' PAPER LOADED — 20 simulated sheets are in the rear feeder.'}updateReadinessFromControls();closePrinterPanel()};
+document.querySelector('#output').onclick=()=>{outputExtended=!outputExtended;playMachineSound('slide');outputTarget=outputExtended?0:-Math.PI/2;document.querySelector('#output').textContent=outputExtended?'Retract output tray':'Extend output tray';msg.textContent=outputExtended?'OUTPUT TRAY EXTENDED — Printed pages will collect here.':'OUTPUT TRAY RETRACTED — The front paper support is folded in.';updateReadinessFromControls();closePrinterPanel()};
 const inkTankInfo={BK:{name:'BLACK',purpose:'Black ink is used for text and monochrome document details.'},Y:{name:'YELLOW',purpose:'Yellow ink contributes to color images and mixed-color output.'},M:{name:'MAGENTA',purpose:'Magenta ink contributes to red, pink, and other mixed-color output.'},C:{name:'CYAN',purpose:'Cyan ink contributes to blue, green, and other mixed-color output.'}};
 const defaultInkLevels={BK:76,Y:64,M:52,C:40};
 const inkLevels=(()=>{try{const saved=JSON.parse(localStorage.getItem('printerlab-ink-levels')||'null');if(!saved||typeof saved!=='object')return {...defaultInkLevels};const safe={};for(const id of Object.keys(defaultInkLevels)){const n=Number(saved[id]);safe[id]=Number.isFinite(n)?Math.max(0,Math.min(100,Math.round(n))):defaultInkLevels[id]}return safe}catch{return {...defaultInkLevels}}})();
@@ -962,7 +987,7 @@ function jobProblems(job){const p=[];if(!paperLoaded||paperSheets<job.totalPages
 function renderJobStatus(){const title=activeJob?computerFiles[activeJob.doc].title:'No active print job',status=activeJob?(activeJob.state==='paused'?'Paused · '+activeJob.reason:activeJob.state==='printing'?'Printing':activeJob.state==='done'?'Completed':activeJob.state==='cancelled'?'Cancelled':'Queued'):'Waiting for a job from the workstation.';document.querySelector('#device-job-title').textContent=title;document.querySelector('#device-job-status').textContent=status;document.querySelector('#device-job-progress').textContent=printedPages+' / '+printPageTotal+' pages printed';document.querySelector('#queue-status').textContent=title+' — '+status+' ('+printedPages+'/'+printPageTotal+')';document.querySelector('#queue-resume').style.display=activeJob&&activeJob.state==='paused'?'inline-block':'none';document.querySelector('#queue-cancel').style.display=activeJob&&activeJob.state!=='done'?'inline-block':'none'}
 function updateQueueProgress(){document.querySelector('#queue-progress i').style.width=(printPageTotal?Math.round(printedPages/printPageTotal*100):0)+'%'}
 renderJobStatus();updateQueueProgress();
-function beginOrPauseJob(){if(!activeJob)return;const issues=jobProblems(activeJob);if(issues.length){activeJob.state='paused';activeJob.reason=issues.join(' ');printerStatus.textContent='JOB PAUSED · SETUP REQUIRED';document.querySelector('#job-validation').textContent=issues.join(' ');msg.textContent=issues.join(' ');renderJobStatus();return}activeJob.state='printing';activeJob.reason='';playDeviceSound('printer-feed');printBusy=true;printElapsed=0;printSoundElapsed=0;showPrintToast('PRINTING · '+computerFiles[activeJob.doc].title);printerStatus.textContent='PRINTING · '+computerFiles[activeJob.doc].title;document.querySelector('#job-validation').textContent='Sending to Epson EcoTank L3210 simulator…';renderJobStatus()}
+function beginOrPauseJob(){if(!activeJob)return;const issues=jobProblems(activeJob);if(issues.length){activeJob.state='paused';activeJob.reason=issues.join(' ');printerStatus.textContent='JOB PAUSED · SETUP REQUIRED';document.querySelector('#job-validation').textContent=issues.join(' ');msg.textContent=issues.join(' ');renderJobStatus();return}activeJob.state='printing';activeJob.reason='';playMachineSound('motor');playMachineSound('paper');printBusy=true;printElapsed=0;printSoundElapsed=0;showPrintToast('PRINTING · '+computerFiles[activeJob.doc].title);printerStatus.textContent='PRINTING · '+computerFiles[activeJob.doc].title;document.querySelector('#job-validation').textContent='Sending to Epson EcoTank L3210 simulator…';renderJobStatus()}
 
 document.querySelector('#studio-close').onclick=studioClose;
 document.querySelector('#studio-new').onclick=()=>studioOpen();
@@ -1037,14 +1062,14 @@ function spawnPrintSheet(){
  activeSheet=new THREE.Mesh(new THREE.BoxGeometry(pageWidth,.009,pageDepth),material);activeSheet.castShadow=true;scene.add(activeSheet);printElapsed=0
 }
 function updatePhysicalPrint(dt){
- if(!printBusy||!activeJob)return;if(!activeSheet)spawnPrintSheet();printElapsed+=dt;printSoundElapsed+=dt;if(printSoundElapsed>=1.05){printSoundElapsed=0;playDeviceSound('printer-motor')};
+ if(!printBusy||!activeJob)return;if(!activeSheet)spawnPrintSheet();printElapsed+=dt;printSoundElapsed+=dt;if(printSoundElapsed>=1.05){printSoundElapsed=0;playMachineSound('motor');playMachineSound('head')};
  const t=Math.min(1,printElapsed/3.4);const start=printer.localToWorld(new THREE.Vector3(0,.48,.99));const end=outputTray.localToWorld(new THREE.Vector3(0,.055,.48));const mid=outputTray.localToWorld(new THREE.Vector3(0,.18,.12));const v=t<.62?start.clone().lerp(mid,THREE.MathUtils.smoothstep(t/ .62,0,1)):mid.clone().lerp(end,THREE.MathUtils.smoothstep((t-.62)/.38,0,1));activeSheet.position.copy(v);activeSheet.quaternion.copy(outputTray.getWorldQuaternion(new THREE.Quaternion()));
  if(t>=1){
   printedPages++;paperSheets=Math.max(0,paperSheets-1);paperLoaded=paperSheets>0;
   document.querySelector('#paper-count').textContent=paperSheets+' sheets • '+(paperLoaded?loadedPaperSize:'No paper');
   activeSheet.position.copy(outputTray.localToWorld(new THREE.Vector3(0,.065,.48+Math.min(finishedPages.length,5)*.035)));activeSheet.quaternion.copy(outputTray.getWorldQuaternion(new THREE.Quaternion()));finishedPages.push(activeSheet);activeSheet.userData={docId:activeJob.doc,title:computerFiles[activeJob.doc]?.title||'Scanned document',source:activeJob.reason||'print',settings:{...activeJob.settings},physical:true};physicalDocs.push(activeSheet);activeSheet=null;
   updateQueueProgress();renderJobStatus();
-  if(printedPages>=printPageTotal){printBusy=false;activeJob.state='done';playDeviceSound('printer-eject');playDeviceSound('done');showPrintToast('PRINT COMPLETE ✓',true);printerStatus.textContent='PRINT COMPLETE';document.querySelector('#job-validation').textContent='Print complete · '+printedPages+' printed page(s) are on the output tray. Walk to the printer to inspect the document.';renderJobStatus()}
+  if(printedPages>=printPageTotal){printBusy=false;activeJob.state='done';playMachineSound('eject');playDeviceSound('done');showPrintToast('PRINT COMPLETE ✓',true);printerStatus.textContent='PRINT COMPLETE';document.querySelector('#job-validation').textContent='Print complete · '+printedPages+' printed page(s) are on the output tray. Walk to the printer to inspect the document.';renderJobStatus()}
  }
 }
 document.querySelector('#job-send').disabled=false;
