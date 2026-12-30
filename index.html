@@ -963,7 +963,7 @@ function beginOrPauseJob(){if(!activeJob)return;const issues=jobProblems(activeJ
 
 document.querySelector('#studio-close').onclick=studioClose;
 document.querySelector('#studio-new').onclick=()=>studioOpen();
-document.querySelector('#studio-delete').onclick=()=>{if(!studioCurrentId)return;customDocuments=customDocuments.filter(d=>d.id!==studioCurrentId);if(!persistCustomDocuments())return;delete computerFiles[studioCurrentId];studioCurrentId=null;refreshCustomFileList();selectComputerFile('text');studioOpen();document.querySelector('#studio-status').textContent='Document deleted from this device'};
+document.querySelector('#studio-delete').onclick=()=>{if(!studioCurrentId)return;if(!window.confirm('Delete this saved document from this device? This cannot be undone.'))return;customDocuments=customDocuments.filter(d=>d.id!==studioCurrentId);if(!persistCustomDocuments())return;delete computerFiles[studioCurrentId];studioCurrentId=null;refreshCustomFileList();studioClose();document.querySelector('#pc-files').style.display='grid';document.querySelector('#pc-preview').classList.remove('visible');document.querySelector('#pc-selected-label').textContent='Select a document'};
 document.querySelector('#studio-bold').onclick=()=>{document.execCommand('bold');document.querySelector('#studio-editor').focus()};
 document.querySelector('#studio-italic').onclick=()=>{document.execCommand('italic');document.querySelector('#studio-editor').focus()};
 document.querySelector('#studio-underline').onclick=()=>{document.execCommand('underline');document.querySelector('#studio-editor').focus()};
